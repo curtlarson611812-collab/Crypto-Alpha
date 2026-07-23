@@ -1,0 +1,53 @@
+# MoneyTree .gitignore
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+.venv/
+.venv-*
+*.venv/
+
+# Logs (we keep structured logs, but ignore raw/noisy ones)
+logs/*.log
+logs/*.out
+*.log
+
+# Temporary / scratch
+tmp/
+temp/
+scratch/
+*.tmp
+*.swp
+*.swo
+
+# State that should be private or machine-specific
+state/ledgers/secrets/
+*.key
+*.pem
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.sublime-*
+
+# Build artifacts (if any compiled components appear later)
+target/
+build/
+dist/
+
+# Do not accidentally commit large data files unless intentional
+*.zip
+*.tar.gz
+*.7z
