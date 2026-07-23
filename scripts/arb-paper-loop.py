@@ -19,7 +19,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-CFG_PATH = Path("/data/state/treasury/arb-paper-config.json")
+import crypto_alpha_arb_credibility as arb_cred
+import crypto_alpha_io as caio
+
+CFG_PATH = Path(os.environ.get("MT_ARB_CFG", "/data/state/treasury/arb-paper-config.json"))
+ARB_LOCK = Path("/data/state/knowledge/moltbook-scout/locks/arb-process.lock")
 UA = "MoneyTreeScout-arb-paper/1.0"
 
 
@@ -63,8 +67,7 @@ def load_state(path: Path, paper_equity: float) -> Dict[str, Any]:
 
 
 def save_json(path: Path, obj: Any) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2) + "\n")
+    caio.atomic_write_json(path, obj)
 
 
 def append_jsonl(path: Path, row: Dict[str, Any]) -> None:
@@ -369,6 +372,19 @@ def proven(state: Dict[str, Any], gate: Dict[str, Any]) -> Tuple[bool, Dict[str,
 
 
 def main() -> int:
+    ARB_LOCK.parent.mkdir(parents=True, exist_ok=True)
+
+    def _cycle() -> int:
+        return _main_body()
+
+    try:
+        return caio.with_file_lock(ARB_LOCK, _cycle, timeout_s=90.0)
+    except TimeoutError:
+        print(json.dumps({"ts": iso(), "skipped": True, "reason": "already_running"}))
+        return 0
+
+
+def _main_body() -> int:
     cfg = load_cfg()
     mode = cfg.get("mode", "PAPER")
     paths = cfg["paths"]
@@ -403,6 +419,9 @@ def main() -> int:
     state["opportunities_seen"] = int(state.get("opportunities_seen") or 0) + len(opps)
 
     fills: List[Dict[str, Any]] = []
+    cred = {**arb_cred.default_credibility_cfg(), **(cfg.get("credibility") or {})}
+    obs_mode = cred.get("mode") == "markout_observation"
+    fund_from_proven = cred.get("proven_gate_is_fund_trigger", True)
     # Always append cycle watch row (proves scanner alive even when markets are efficient)
     append_jsonl(
         opp_path,
@@ -414,24 +433,48 @@ def main() -> int:
             "prices": state["last_prices"],
         },
     )
-    # Paper: take best opportunity per pair if net > 0 (one fill/cycle to avoid overtrading sim)
+    # Paper: credibility markouts and/or legacy sim fills
     if mode == "PAPER":
-        seen_pairs = set()
-        for opp in opps:
-            if opp["pair"] in seen_pairs:
-                continue
-            if opp["net_bps"] <= 0:
-                continue
-            fill = paper_fill(
+        tradeable = [o for o in opps if o["net_bps"] > 0 and not o.get("suspect_stale")]
+        if obs_mode:
+            added = arb_cred.record_pending_signals(state, tradeable, cfg)
+            for sig in added:
+                append_jsonl(
+                    opp_path,
+                    {
+                        "ts": iso(),
+                        "type": "signal_pending",
+                        "signal_id": sig.get("signal_id"),
+                        "opp": sig.get("opp"),
+                    },
+                )
+            markouts = arb_cred.process_pending_markouts(
                 state,
-                opp,
-                float(scan["max_notional_usdc"]),
-                float(scan["max_notional_pct_equity"]),
+                cfg,
+                lambda: collect_prices(
+                    list(scan["pairs"]), bool(scan.get("base_dex", {}).get("enabled"))
+                ),
+                fee_bps=float(scan["assumed_fee_bps_per_leg"]),
+                slip_bps=float(scan["slippage_bps"]),
             )
-            if fill:
-                fills.append(fill)
-                append_jsonl(ledger_path, fill)
-                seen_pairs.add(opp["pair"])
+            for row in markouts:
+                append_jsonl(ledger_path, row)
+        else:
+            seen_pairs = set()
+            for opp in tradeable:
+                if opp["pair"] in seen_pairs:
+                    continue
+                fill = paper_fill(
+                    state,
+                    opp,
+                    float(scan["max_notional_usdc"]),
+                    float(scan["max_notional_pct_equity"]),
+                )
+                if fill:
+                    fills.append(fill)
+                    append_jsonl(ledger_path, fill)
+                    seen_pairs.add(opp["pair"])
+        for opp in opps:
             append_jsonl(opp_path, {"ts": iso(), "type": "tradeable", **opp})
 
     save_json(state_path, state)
@@ -474,7 +517,7 @@ def main() -> int:
     elif mode == "PAPER" and is_proven and reset_policy and not allow_fund_promote:
         # Legacy path disabled — do not tie reset to proven gate.
         mode_note = "RESET_SKIPPED_LEGACY_PROVEN_TRIGGER"
-    elif mode == "PAPER" and is_proven and allow_fund_promote and paper_cycle.get("promote_to_ready_for_fund", True):
+    elif mode == "PAPER" and is_proven and allow_fund_promote and paper_cycle.get("promote_to_ready_for_fund", True) and fund_from_proven:
         # Auto-promote PAPER → READY_FOR_FUND when proven (never auto-LIVE)
         cfg["mode"] = "READY_FOR_FUND"
         mode = "READY_FOR_FUND"

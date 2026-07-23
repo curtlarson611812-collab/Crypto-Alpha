@@ -238,6 +238,8 @@ def close_position(
     size: Optional[float] = None,
 ) -> Dict[str, Any]:
     """Close full or partial paper position; update cash/stats/lessons."""
+    import crypto_alpha_safety as safe
+
     entry = float(pos.get("entry_px") or 0)
     use_size = float(size if size is not None else pos.get("size_usdc") or 0)
     pnl = 0.0
@@ -252,7 +254,18 @@ def close_position(
         "exit_reason": reason,
         "pnl_usdc": round(pnl, 4),
         "peak_mult": pos.get("peak_mult"),
+        "entry_pattern": pos.get("entry_pattern") or pos.get("pattern"),
+        "path_events": list(pos.get("path_events") or []),
     }
+    full_close = size is None or abs(use_size - float(pos.get("size_usdc") or 0)) < 1e-9
+    if full_close:
+        closed["toxicity_class"] = safe.classify_toxicity(
+            exit_reason=reason,
+            pnl_usdc=pnl,
+            entry_phase=pos.get("entry_phase")
+            or (pos.get("entry_velocity") or {}).get("phase"),
+            peak_mult=float(pos.get("peak_mult") or 1.0),
+        )
     book.setdefault("closed", []).append(closed)
     st = book.setdefault("stats", {})
     # Only count full closes (or last slice) as trades for win-rate clarity
@@ -266,7 +279,7 @@ def close_position(
     lesson(
         "meme_close",
         f"{pos.get('symbol')} {reason} pnl={pnl:.2f} size={use_size:.1f}",
-        pattern=pos.get("pattern"),
+        pattern=closed.get("entry_pattern") or pos.get("pattern"),
         pnl_usdc=pnl,
         mult=pos.get("mult"),
         exit_reason=reason,
@@ -276,6 +289,8 @@ def close_position(
 
 def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Mark-to-market; time/stop/TP + trail + scale-out + velocity drip-exit."""
+    import crypto_alpha_safety as safe
+
     events: List[Dict[str, Any]] = []
     rules = book.get("rules") or {}
     time_stop_h = float(rules.get("time_stop_h", 6))
@@ -294,6 +309,7 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
     drip_min_mult = float(rules.get("drip_exit_min_mult", 1.08))  # only leave drips if ahead
     drip_m5_max = float(rules.get("drip_exit_m5_pct_max", 0.0))  # m5_pct below this = dead faucet
     drip_bs_max = float(rules.get("drip_exit_buy_sell_max", 0.95))
+    quote_grace = int(rules.get("quote_failure_grace_marks") or 3)
     still_open: List[Dict[str, Any]] = []
 
     for pos in book.get("open") or []:
@@ -302,9 +318,14 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
         entry = float(pos.get("entry_px") or 0)
         px = None
         vel: Dict[str, Any] = {}
+        snap = None
         if chain and pair:
-            snap = pair_snapshot(chain, pair)
+            try:
+                snap = pair_snapshot(chain, pair)
+            except Exception:
+                snap = None
             if snap:
+                safe.bump_quote_failure_streak(pos, True)
                 try:
                     px = float(snap.get("priceUsd") or 0) or None
                     pos["liq_usd"] = float((snap.get("liquidity") or {}).get("usd") or 0)
@@ -337,6 +358,12 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
                         pass
                 except Exception:
                     pass
+            else:
+                streak = safe.bump_quote_failure_streak(pos, False)
+                if streak >= quote_grace:
+                    pos["executable_status"] = "unpriceable_degraded"
+        else:
+            safe.bump_quote_failure_streak(pos, False)
         mult = None
         if px and entry > 0:
             mult = px / entry
@@ -358,7 +385,17 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
         # Thin-liq abort (rug bait)
         liq_at_entry = float(pos.get("liq_usd_at_entry") or 0)
         liq_now = float(pos.get("liq_usd") or 0)
-        if liq_at_entry > 0 and liq_at_entry < early_abort_liq:
+        if reason is None and snap and px is not None and liq_now <= 0:
+            reason = "unpriceable_rug"
+            safe.append_path_event(pos, "unpriceable_rug")
+        if reason is None and int(pos.get("quote_failure_streak") or 0) >= quote_grace:
+            reason = "unpriceable_degraded"
+            safe.append_path_event(pos, "unpriceable_degraded")
+        # CS-5: current pool liq below abort floor (not entry-time only)
+        if reason is None and liq_now > 0 and liq_now < early_abort_liq:
+            reason = "thin_liq_abort"
+            pos["pattern"] = pos.get("pattern") or "boost_entry_thin_liq"
+        if liq_at_entry > 0 and liq_at_entry < early_abort_liq and reason is None:
             reason = "thin_liq_abort"
             pos["pattern"] = pos.get("pattern") or "boost_entry_thin_liq"
         # T-CODE-020: scaled remainder — exit earlier on liq bleed (U-025 / USWR @1150)
@@ -399,6 +436,7 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
                 pos["size_usdc"] = round(full - take, 2)
                 pos["scaled_out"] = True
                 pos["pattern"] = (pos.get("pattern") or "boost_entry") + "+scaled"
+                safe.append_path_event(pos, "scaled")
                 lesson(
                     "meme_early_scale",
                     f"{pos.get('symbol')} early_scale {take} @ {mult:.3f}x FAUCET_ON U-015",
@@ -418,6 +456,7 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
                 pos["size_usdc"] = round(full - take, 2)
                 pos["scaled_out"] = True
                 pos["pattern"] = (pos.get("pattern") or "boost_entry") + "+scaled"
+                safe.append_path_event(pos, "scaled")
                 lesson("meme_scale", f"{pos.get('symbol')} scaled {take} @ {mult:.3f}x")
 
         # DRIP EXIT — faucet off after cup filled; leave drips (protect peak, not require still ≥1.08)
@@ -432,6 +471,30 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
             if cup_filled and still_green and faucet_off:
                 reason = "drip_exit"
                 pos["pattern"] = (pos.get("pattern") or "boost_entry") + "+drip"
+                safe.append_path_event(pos, "drip")
+
+        # CS-3 optional exit levers (policy flags; default off in cycle 1)
+        if reason is None and mult is not None and vel and rules.get("thesis_expired_enabled"):
+            entry_phase = pos.get("entry_phase") or (pos.get("entry_velocity") or {}).get("phase")
+            peak = float(pos.get("peak_mult") or 1.0)
+            if (
+                entry_phase == "FAUCET_ON"
+                and age_h >= 0.5
+                and peak < drip_min_mult
+                and vel.get("phase") in ("DRIP", "SLOWING")
+                and float(vel.get("buy_sell_m5") or 0) < 0.8
+            ):
+                reason = "thesis_expired"
+                safe.append_path_event(pos, "thesis_expired")
+        if reason is None and mult is not None and vel and rules.get("weak_cup_protect_enabled"):
+            peak = float(pos.get("peak_mult") or 1.0)
+            if (
+                drip_min_mult <= peak < scale_mult
+                and vel.get("phase") in ("DRIP", "SLOWING")
+                and mult >= 1.0
+            ):
+                reason = "weak_cup_protect"
+                safe.append_path_event(pos, "weak_cup_protect")
 
         # Trail: after peak >= trail_on, exit if giveback from peak exceeds trail_give %
         if reason is None and mult is not None:

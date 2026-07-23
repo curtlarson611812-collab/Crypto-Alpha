@@ -485,6 +485,20 @@ def run_reset(reason: str, dry_run: bool, force: bool) -> Dict[str, Any]:
     manifest["target_reset_at"] = (
         started_dt + timedelta(hours=float(cfg.get("proven_gate", {}).get("min_runtime_h", 48)))
     ).isoformat()
+    if next_cycle == 2:
+        manifest["round2_entry_focus"] = manifest.get("round2_entry_focus") or {}
+        manifest["experiment_id"] = "CYCLE2_CONFIRMED_FAUCET_V1"
+        manifest["cycle2_experiment"] = {
+            "experiment_id": "CYCLE2_CONFIRMED_FAUCET_V1",
+            "started_at": new_arb["started_at"],
+            "baseline_archive": str(archive_path),
+            "active_policy_sha256": policy_hash,
+            "primary_lever": "FAUCET_ONLY_K3_PERSISTENCE",
+            "frozen": ["exit_thresholds", "flat_position_size", "boost_decision_score", "auto_tune"],
+            "minimum_full_closes": 30,
+            "target_review_hours": [24, 48],
+            "auto_reset_authorized": False,
+        }
     save_json(MANIFEST, manifest)
 
     state_clear = clear_cycle2_runtime_state(archive_path, dry_run=False)

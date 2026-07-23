@@ -18,6 +18,8 @@ ALLOWLIST = [
     SCRIPTS / "crypto_alpha_rules.py",
     SCRIPTS / "crypto_alpha_io.py",
     SCRIPTS / "crypto_alpha_adapt.py",
+    SCRIPTS / "crypto_alpha_safety.py",
+    SCRIPTS / "crypto_alpha_arb_credibility.py",
     SCRIPTS / "crypto-alpha-tune.py",
     SCRIPTS / "crypto-alpha-paper-reset.py",
     SCRIPTS / "crypto-alpha-run.sh",
