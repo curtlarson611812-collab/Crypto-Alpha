@@ -35,6 +35,10 @@ echo "--- warm compact ---"
 /usr/bin/python3 /data/moneytree-src/scripts/crypto_alpha_memory.py compact \
   >/data/state/knowledge/crypto-alpha/reports/compact-"$TS".json 2>&1 || true
 
+echo "--- health snapshot (control + manifest sync for agents) ---"
+/usr/bin/python3 /data/moneytree-src/scripts/crypto-alpha-health.py \
+  >/data/state/knowledge/crypto-alpha/reports/health-"$TS".json 2>&1 || true
+
 echo "--- self-correct scan ---"
 /usr/bin/python3 /data/moneytree-src/scripts/crypto-alpha-self-correct.py \
   >/data/state/knowledge/crypto-alpha/reports/selfcorrect-"$TS".json 2>&1 || true
@@ -42,6 +46,14 @@ echo "--- self-correct scan ---"
 echo "--- LLM agent ---"
 if [ "$(/usr/bin/python3 /data/moneytree-src/scripts/crypto-alpha-control.py get maintenance_mode)" = "true" ]; then
   echo "LLM skipped: authorized maintenance mode"
+  exit 0
+fi
+# P3: CAT cadence cap — max 48 reports per 8h (IDEA-177 attention budget)
+CAT_CAP=48
+CAT_WINDOW_MIN=480
+CAT_COUNT=$(find /data/reports -maxdepth 1 -name '*-crypto-alpha-trader.md' -mmin "-${CAT_WINDOW_MIN}" 2>/dev/null | wc -l)
+if [ "${CAT_COUNT:-0}" -ge "$CAT_CAP" ]; then
+  echo "CAT cadence cap: ${CAT_COUNT}/${CAT_CAP} reports in ${CAT_WINDOW_MIN}m — skipping LLM dispatch"
   exit 0
 fi
 SOURCE_HASH_BEFORE=$(/usr/bin/python3 /data/moneytree-src/scripts/crypto-alpha-source-hash.py)

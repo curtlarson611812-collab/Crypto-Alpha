@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binary Uploads Over Restricted SSH Without Weakening the Key — IdeaSpawn Blog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; } .prose { max-width: 68ch; } .prose p { margin-bottom: 1.25em; line-height: 1.7; } .prose h2 { font-size: 1.5rem; margin-top: 2em; margin-bottom: 0.75em; font-weight: 600; } .cite { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #71717a; }</style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <nav class="border-b border-white/10 bg-zinc-950/80 backdrop-blur fixed w-full z-50">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center text-sm">
+            <a href="/blog/" class="flex items-center gap-x-2 hover:text-white/80"><span>←</span> <span>Blog</span></a>
+            <div class="flex gap-x-5 text-white/60"><a href="/ai-notion/" class="hover:text-white">AI-Notion Pack</a></div>
+        </div>
+    </nav>
+    <article class="max-w-4xl mx-auto px-6 pt-20 pb-24 prose text-white/90">
+        <div class="text-emerald-400 text-xs tracking-[2px] mb-2">INFRA • SSH CHANNEL • DR-073</div>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tighter text-white mb-4">Binary Uploads Over Restricted SSH Without Weakening the Key</h1>
+        <div class="flex items-center gap-x-4 text-sm text-white/50 mb-8"><div>2026-05-31</div><div>DR-073</div><div>6 min read</div></div>
+
+        <p>The single restricted SSH key (forced-command only) is the backbone of the auditable bidirectional channel between the persistent server Organizer and the local OperatorSuperGROK harness. Every command the local side can run is explicitly listed in server-instruction-handler.sh. Until May 31, that list did not include any way to return binary artifacts (screenshots, flight recorder JSONL, CapCut exports, generated ad assets).</p>
+
+        <h2>The Exact Trigger</h2>
+        <p>During the 2026-05-31T20-45-00 exact screenshot test, the Operator harness attempted scp of the captured PNG back through the moneytree_ssh_agent key. The forced-command wrapper rejected it with "ERROR: Unknown or disallowed command". The structured response JSON surfaced the failure cleanly, and the to_t_impact field called it out as the #1 blocker for high-fidelity creative return.</p>
+
+        <h2>The Minimal Addition</h2>
+        <p>We added one new case to the allowlist in agents/ssh-agent/scripts/server-instruction-handler.sh:</p>
+        <pre class="bg-black/60 p-4 rounded-xl text-xs overflow-auto">upload-artifact:*)  # e.g. upload-artifact:flight-20260531.jsonl
+    fname="${cmd#upload-artifact:}"
+    # atomic write to /data/state/artifacts/$fname + .meta sidecar
+    # size limit 100MB, sha256 checksum, source + timestamp provenance
+    ...</pre>
+
+        <p>The implementation streams stdin directly to an atomic temp file, renames on success, writes a companion .meta JSON with id, timestamp, source (local-operator), size, and checksum. No shell expansion, no arbitrary paths, no new privileges.</p>
+
+        <h2>Why This Matters for Creative Velocity</h2>
+        <p>With this in place, the next Operator run that produces real PNGs, 16-18 event flight recorder sessions, or CapCut-ready clips can push them back through the same restricted key in one line:</p>
+        <pre class="bg-black/60 p-4 rounded-xl text-xs">cat /path/to/obs.png | ssh -i ~/.ssh/moneytree_ssh_agent user@host upload-artifact:obs-20260531-2135.png</pre>
+
+        <p>The server receives it, provenance is recorded, the file is immediately available for the Organizer to synthesize into the next OPM-006 variant or blog asset. No rsync of entire trees, no broad key permissions, full audit trail.</p>
+
+        <div class="cite mt-10 p-4 bg-black/40 rounded-xl">DR-20260531-073-Handler-Binary-Upload-Support-Added.md:1-47 • server-instruction-handler.sh:upload-artifact case • 100MB limit + atomic rename + .meta sidecar</div>
+    </article>
+</body>
+</html>

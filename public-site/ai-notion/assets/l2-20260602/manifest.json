@@ -1,0 +1,23 @@
+{
+  "opm_pack": "OPM-006/015 L2 follow-up 2026-06-02",
+  "source_obs": "split desktop gedit (briefs/hooks) + TikTok browser (viral 9:16 previews) + prior 778867 CapCut l2-gui-capcut-test",
+  "obs_png": "/data/state/artifacts/Screenshot_2026-06-01_21-59-22.png",
+  "flight": "/data/state/artifacts/l2-followup-obs-flight-20260602.tgz",
+  "vision_summary": "Split desktop creative session: left gedit with OPM-006 code/briefs for CapCut hooks/landers, right TikTok showing viral creative examples and 9:16 ad previews. Context from 778867 exports (grok-xai-promo A/C).",
+  "assets": [
+    {"type": "image", "name": "obs-split-gedit-tiktok-lander-hero.jpg", "role": "creative obs reference + lander hero"},
+    {"type": "image", "name": "grok-xai-promo-hook-variant-A-9x16.jpg", "role": "TikTok 9:16 ad hook variant A: idea-to-revenue"},
+    {"type": "image", "name": "lander-hero-opm006-50x.jpg", "role": "OPM-006 50x velocity lander hero"},
+    {"type": "video", "name": "grok-xai-opm006-hook-9x16-8s.mp4", "role": "animated hook demo export 8s 9:16"}
+  ],
+  "hooks": [
+    "From first idea to first $ in days — Grok xAI + CapCut flywheel",
+    "Watch the split desktop: gedit briefs → TikTok viral → 20s CapCut export",
+    "OPM-006: 50x creative velocity unlocked (no manual rsync, native L2 obs)"
+  ],
+  "lander_variants": ["A: hero + 3 hooks + demo mp4 embed", "B: testimonials + CapCut timeline stills"],
+  "exports": ["opm006-grok-xai-hook-demo-8s.mp4", "opm006-grok-xai-hook-A-9x16.jpg"],
+  "next": "Publish to public-site/landers + /data/blog ; dispatch OPM creative agent; more native obs cycles",
+  "channel_response_id": "2026-06-02T23-34-23-operator-l2-followup-native-key-upload-vision-poll-creative-680876",
+  "generated_at": "2026-06-02T23:45Z"
+}

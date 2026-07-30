@@ -1,0 +1,34 @@
+{
+  "session": "opm006-native-l2-real-flight-285866-20260603",
+  "instr_id": "2026-06-03T10-34-28-operator-task-285866",
+  "round": 5,
+  "l2_roundtrip": 5,
+  "ws": "MoneyTree Test 20260603-5",
+  "date": "2026-06-03T10:55+00:00",
+  "executor": "local-grok-operator-native-l2 (daily-driver Pop!_OS round5; native moneytree_ssh_agent key + grim + observation_loop.py --consume-pending + flight_recorder + reuse CapCut 778867/059642/502828/855516/436718 style + new overlay + export+pack)",
+  "dupe_time_min": 14,
+  "data": {
+    "mrr": 12,
+    "txns": 5,
+    "clients": 3,
+    "client_onboarding_pct": 78,
+    "aff_payout": 3.75,
+    "hooks": 4
+  },
+  "templates_duped": 8,
+  "artifacts_count": 28,
+  "flight": {
+    "actions": 21,
+    "screenshots": 8,
+    "tgz": "flight/flight-285866-20260603.tgz"
+  },
+  "capcut": {
+    "export": "exports/video/opm006-native-l2-round5-14min-dupe-proof-15s.mp4",
+    "duration_s": 15,
+    "style": "CapCut reuse prior + new round5 overlay '5/5+ native L2 final 14min $12MRR'"
+  },
+  "notion_export": "notion-export-round5.zip",
+  "reused_from": ["778867", "059642", "502828", "855516", "436718"],
+  "cites": "prior responses 436718/855516/502828/059642, AGENTS L2, duplicate-test-checklist-native-l2-round5.md, ctx-1780483837, OPM-006 P0",
+  "status": "5/5+ volume complete for L2 promote review"
+}

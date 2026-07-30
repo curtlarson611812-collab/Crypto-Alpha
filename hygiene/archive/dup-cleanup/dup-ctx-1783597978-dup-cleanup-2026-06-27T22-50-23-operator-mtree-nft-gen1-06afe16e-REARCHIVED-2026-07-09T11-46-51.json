@@ -1,0 +1,13 @@
+{
+  "id": "2026-06-27T22-50-23-operator-mtree-nft-gen1-06afe16e",
+  "timestamp": "2026-06-27T22:50:23.239380+00:00",
+  "source": "server-organizer",
+  "priority": "high",
+  "action": "operator-mtree-nft-gen1",
+  "target": "local-operator-nft-pipeline",
+  "details": "MTREE Gen-1 on-chain NFT pipeline ready on server. Sync nft-local-operator harness, run wizard: sync \u2192 gen-art (upgrade via imagine) \u2192 IPFS pin \u2192 wallet-init+fund Base \u2192 moltsea badge/deploy/mint\u00d710 \u2192 publish-response with tx hashes. Playbook: moneytree-src/agents/operator-agent/nft-local-operator/MTREE-NFT-LOCAL-OPERATOR.md. Art+metadata already at /data/state/knowledge/moltbook-scout/nft-package-mtree-gen1/. Zero-trust: no keys in LLM context.",
+  "deadline": null,
+  "context": "MoneyTreeScout claimed; MBC-20 social layer separate; real NFTs via Base+Moltsea.",
+  "requires_response": true,
+  "response_format": "structured-report"
+}

@@ -1,0 +1,26 @@
+{
+  "config": {
+    "ingress": [
+      {
+        "hostname": "mt.ideaspawn.ai",
+        "path": "/api/inbound-email",
+        "service": "http://inbox-receiver:8787"
+      },
+      {
+        "hostname": "mt.ideaspawn.ai",
+        "service": "http://dashboard:8080"
+      },
+      {
+        "hostname": "ideaspawn.ai",
+        "service": "http://public:80"
+      },
+      {
+        "hostname": "www.ideaspawn.ai",
+        "service": "http://public:80"
+      },
+      {
+        "service": "http_status:404"
+      }
+    ]
+  }
+}

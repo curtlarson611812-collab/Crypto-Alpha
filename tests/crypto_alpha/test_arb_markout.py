@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
+import sys
 import unittest
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
+if str(SCRIPTS) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS))
 
 import crypto_alpha_arb_credibility as arb_cred
 

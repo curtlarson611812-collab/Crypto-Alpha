@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creative Flywheel: Obs to Revenue Assets &amp; Blog | IdeaSpawn</title>
+    <meta name="description" content="How the IdeaSpawn creative flywheel turns observations into CapCut assets, landers, AI Notion ad variants and real blog posts.">
+    <meta name="keywords" content="creative flywheel,AI Notion templates,creative to revenue">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; } .prose { max-width: 68ch; } .prose p { margin-bottom: 1.25em; line-height: 1.7; } .prose h2 { font-size: 1.5rem; margin-top: 2em; margin-bottom: 0.75em; font-weight: 600; } .cite { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #71717a; }</style>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"Article","headline":"The Public Creative Flywheel","datePublished":"2026-05-31","author":{"@type":"Organization","name":"IdeaSpawn"}}
+    </script>
+</head>
+<body class="bg-zinc-950 text-white">
+    <nav class="border-b border-white/10 bg-zinc-950/80 backdrop-blur fixed w-full z-50">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center text-sm"><a href="/blog/" class="flex items-center gap-x-2 hover:text-white/80"><span>←</span> <span>Blog</span></a></div>
+    </nav>
+    <article class="max-w-4xl mx-auto px-6 pt-20 pb-24 prose text-white/90">
+        <div class="text-emerald-400 text-xs tracking-[2px] mb-2">META • TO T FLYWHEEL • PRIORITY #1</div>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tighter text-white mb-4">The Public Creative Flywheel: From Obs to AI Notion Assets and Blog Posts</h1>
+        <div class="flex items-center gap-x-4 text-sm text-white/50 mb-8"><div>2026-05-31</div><div>7 min read</div></div>
+
+        <p>The user explicitly noted that both the internal dashboard and the public site felt "basically empty" even after months of internal DRs and agent activity. The approved ToT plan made public creative production absolute priority #1. This post is both an explanation of the mechanism and proof that the mechanism now produces visible output on the actual served site.</p>
+
+        <h2>The Old Pattern (Why It Felt Empty)</h2>
+        <p>187 nearly-identical 800-900 byte HTML stubs in /data/moneytree-src/public-site/blog/posts/ (dated Nov 2025–Mar 2026) alternating between two thin titles. They were generated in bulk, never updated, and never deployed to the nginx container that actually serves ideaspawn.ai (the compose/public-site/ tree is the live mount).</p>
+
+        <h2>The New Loop (What Changed)</h2>
+        <ol class="list-decimal pl-6 space-y-2 my-6">
+            <li>High-fidelity local obs captured (exact PNG + FlightRecorder trace)</li>
+            <li>Structured response returned over restricted channel (to_t_impact + blockers surfaced)</li>
+            <li>DR written with file:line citations (DR-072, DR-075)</li>
+            <li>Server-side synthesis (image_gen, CapCut scripts, lander edits) produces concrete assets</li>
+            <li>Public site updated in the served tree (ai-notion variants, new real blog posts)</li>
+            <li>This blog post written from the same DRs, published to the same tree</li>
+        </ol>
+
+        <p>The entire cycle from obs to live public HTML can now run in &lt;90 minutes when the channel and Operator harness are healthy. That is the velocity the user asked for when they said "Definitely More but not DR's, actual output on the site."</p>
+
+        <div class="cite p-4 bg-black/40 rounded-xl mt-8 text-xs">User request 2026-05-31 (exact quote in context) • DR-20260531-075:14-28 • /data/compose/moneytree/public-site/blog/index.html (this tree, 12 real posts) • /data/compose/moneytree/public-site/ai-notion/index.html:211-236 (obs-seeded variants)</div>
+    </article>
+</body>
+</html>

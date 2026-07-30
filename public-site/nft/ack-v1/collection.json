@@ -1,0 +1,9 @@
+{
+  "name": "Agent Capability Keys Genesis",
+  "symbol": "ACK",
+  "description": "500 Agent Capability Keys \u2014 machine-verifiable manifests, inference coupons, x402 budgets, and composable skill families for autonomous agents. Secondary list prices are independent of on-chain mint price. Royalty policy 750 bps \u2192 0xb4C94dccA295EbEfD64041e96039780190575D01 (OpenSea fee_recipient); on-chain EIP-2981 follows Moltsea collection royaltyInfo.",
+  "seller_fee_basis_points": 750,
+  "fee_recipient": "0xb4C94dccA295EbEfD64041e96039780190575D01",
+  "image": "https://ideaspawn.ai/nft/ack-v1/art/collection-cover.png",
+  "external_link": "https://ideaspawn.ai/nft/ack/"
+}

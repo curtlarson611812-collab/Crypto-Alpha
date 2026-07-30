@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Mapping, MutableMapping, Optional, Sequence, Tuple
 
+import crypto_alpha_rules as rules_mod
+
 
 def _iso_now() -> str:
     return datetime.now(timezone.utc).isoformat()
@@ -93,6 +95,28 @@ def apply_candidate_events(
         if row.event_id in processed:
             continue
         phase = str(row.features.get("phase") or row.features.get("entry_phase") or "")
+        vel_feat = row.features.get("velocity") if isinstance(row.features.get("velocity"), dict) else row.features
+        gate = rules_mod.faucet_hard_gate_veto(vel_feat, rules)
+        if row.entry_pattern == "boost_faucet" and phase == "FAUCET_ON" and gate:
+            logs.append(
+                {
+                    "event_id": row.event_id,
+                    "decision": "SKIP",
+                    "vetoes": [gate],
+                }
+            )
+            processed.add(row.event_id)
+            continue
+        uq = rules_mod.faucet_entry_quality_veto(
+            vel_feat,
+            entry_score=float(row.features.get("entry_score") or 0),
+            boost_amount=row.features.get("boost_amount"),
+            entry_pattern=row.entry_pattern,
+        )
+        if uq:
+            logs.append({"event_id": row.event_id, "decision": "SKIP", "vetoes": [uq]})
+            processed.add(row.event_id)
+            continue
         if phase and phase not in allowed_phases and row.decision == "QUEUE_FOR_WATCH":
             logs.append(
                 {
@@ -172,6 +196,9 @@ def _evidence_accepted(
         return False, "BAD_METRICS"
     if m5 < 1.0 or bs < 1.1 or buys < 3:
         return False, "FLOW_FLOOR"
+    gate = rules_mod.faucet_hard_gate_veto(sample, rules)
+    if gate:
+        return False, gate
     if prev_accepted:
         try:
             t0 = _parse_ts(prev_accepted["observed_at"])
@@ -286,6 +313,21 @@ def open_position_from_watch(
     if size < 10:
         return None
     vel = dict(snap.velocity or {})
+    gate = rules_mod.faucet_hard_gate_veto(vel, rules)
+    if gate and str(item.get("entry_pattern") or "") == "boost_faucet":
+        return None
+    feat = item.get("entry_features") if isinstance(item.get("entry_features"), dict) else {}
+    uq = rules_mod.faucet_entry_quality_veto(
+        vel,
+        entry_score=sc,
+        boost_amount=feat.get("boost_amount"),
+        entry_pattern=str(item.get("entry_pattern") or "boost_faucet"),
+    )
+    if uq:
+        return None
+    can_open, _ = rules_mod.paper_cycle_can_open(book, rules)
+    if not can_open:
+        return None
     pattern = str(item.get("entry_pattern") or "boost_scored")
     parent = str(item.get("parent_event_id") or "")
     pos = {
@@ -297,6 +339,7 @@ def open_position_from_watch(
         "entry_px": px,
         "size_usdc": size,
         "opened_at": snap.observed_at,
+        "pilot_id": book.get("pilot_id"),
         "pattern": pattern,
         "entry_pattern": pattern,
         "path_events": [],
@@ -310,9 +353,12 @@ def open_position_from_watch(
         "entry_policy_id": policy_meta.get("policy_id"),
         "peak_mult": 1.0,
         "scaled_out": False,
+        "mid_scaled_out": False,
+        "entry_size_usdc": size,
     }
     book["cash_usdc"] = cash - size
     book.setdefault("open", []).append(pos)
+    rules_mod.record_cycle_open(book)
     return {"type": "open", **pos}
 
 
@@ -329,6 +375,14 @@ def process_watchlist_opens(
     events: List[Dict[str, Any]] = []
     snap_by_pair = {(s.chain, s.pair_address): s for s in snapshots}
     opened = 0
+    can_cycle, _cycle_reason = rules_mod.paper_cycle_can_open(book, rules)
+    if not can_cycle:
+        return events
+    max_cycle = int(rules.get("max_new_per_cycle") or 1)
+    # Per-mark cap still applies but cannot exceed remaining 48h-cycle budget.
+    max_new = min(max_new, max(0, max_cycle - rules_mod.cycle_new_opens(book)))
+    if max_new <= 0:
+        return events
     required_default = int(rules.get("persistence_marks_required") or 3)
     kept: List[Dict[str, Any]] = []
     for item in sorted(
@@ -346,6 +400,35 @@ def process_watchlist_opens(
         snap = snap_by_pair.get(key)
         if not snap:
             kept.append(item)
+            continue
+        vel = dict(snap.velocity or {})
+        gate = rules_mod.faucet_hard_gate_veto(vel, rules)
+        if gate and str(item.get("entry_pattern") or "") == "boost_faucet":
+            events.append(
+                {
+                    "type": "watchlist_veto",
+                    "watchlist_id": item.get("id"),
+                    "symbol": item.get("symbol"),
+                    "reason": gate,
+                }
+            )
+            continue
+        feat = item.get("entry_features") if isinstance(item.get("entry_features"), dict) else {}
+        uq = rules_mod.faucet_entry_quality_veto(
+            vel,
+            entry_score=float(item.get("entry_score") or 0),
+            boost_amount=feat.get("boost_amount"),
+            entry_pattern=str(item.get("entry_pattern") or "boost_faucet"),
+        )
+        if uq:
+            events.append(
+                {
+                    "type": "watchlist_veto",
+                    "watchlist_id": item.get("id"),
+                    "symbol": item.get("symbol"),
+                    "reason": uq,
+                }
+            )
             continue
         ev = open_position_from_watch(book, item, snap, rules, policy_meta)
         if ev:

@@ -1,0 +1,10 @@
+{
+  "name": "mtree-moltsea-harness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-trust Moltsea scripts for MoneyTreeScout MTREE Gen-1",
+  "dependencies": {
+    "ethers": "^6.13.0"
+  }
+}

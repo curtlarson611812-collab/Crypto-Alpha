@@ -1,0 +1,7 @@
+name = "ideaspawn-email-inbox"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+account_id = "a700488835c9cfaf0c2c72adf9a50ac6"
+
+[vars]
+INBOX_WEBHOOK_URL = "https://mt.ideaspawn.ai/api/inbound-email"

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports • MoneyTree</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style> body { font-family: system-ui, -apple-system, sans-serif; } .report-item { cursor:pointer; } .report-item:hover { border-color:#166534; } </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <div class="max-w-7xl mx-auto p-6">
+        <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2 text-sm">
+                <a href="/" class="px-3 py-1 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-emerald-600">← Overview</a>
+                <a href="/agents" class="px-3 py-1 rounded-xl bg-emerald-900/60 border border-emerald-700">🌳 Active Agents</a>
+                <a href="/reports" class="px-3 py-1 rounded-xl bg-sky-900/60 border border-sky-700">📄 Reports</a>
+                <a href="/ledger" class="px-3 py-1 rounded-xl bg-amber-900/60 border border-amber-700 hover:border-amber-400 text-amber-200">📒 Live Ledger</a>
+            </div>
+            <div class="text-[10px] text-emerald-400">LIVE • hygiene + DRs + creative/flights (778867) + channel-activity + last_runs • {{ full_reports|length }} surfaced</div>
+        </div>
+
+        <h1 class="text-3xl font-semibold mb-1 tracking-tight">📄 Live Reports &amp; Agent Outputs</h1>
+        <p class="text-sm text-zinc-500 mb-4">Real artifacts from /data/state (no demo, no coming-soon). Click any to load full content via /api/report. OPM-006 product dev reports (creative manifests, flights from L2 CapCut/Notion GUI obs) are high-signal.</p>
+
+        <!-- Integrated mini control + review -->
+        <div class="mb-4 p-3 bg-zinc-900 border border-zinc-800 rounded-2xl flex flex-wrap gap-2 items-center text-xs">
+            <button onclick="runServerGROKReview(false)" class="px-3 py-1 bg-violet-900/70 hover:bg-violet-800 rounded border border-violet-700">Get Full Live State</button>
+            <button onclick="runServerGROKReview(true)" class="px-3 py-1 bg-violet-600 hover:bg-violet-500 rounded border border-violet-400">State + Real ServerGROK --yolo Review</button>
+            <button onclick="triggerRealAction('state-hygiene-reviewer')" class="px-3 py-1 bg-emerald-900/60 hover:bg-emerald-800 rounded border border-emerald-700">Run state-hygiene-reviewer (new hygiene/DR)</button>
+            <button onclick="triggerRealAction('opportunity-portfolio-manager')" class="px-3 py-1 bg-emerald-900/60 hover:bg-emerald-800 rounded border border-emerald-700">Run OPM (updates creative/ledger)</button>
+            <a href="/agents" class="ml-auto underline text-emerald-400">See which agents produced these →</a>
+        </div>
+        <div id="review-result" class="hidden mb-4 p-3 bg-zinc-950 border border-zinc-800 rounded-xl text-xs max-h-80 overflow-auto"></div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-2 mb-3 bg-zinc-900 border border-zinc-800 p-3 rounded-xl">
+            <input id="report-search" onkeyup="filterReports()" placeholder="Search title/path/preview..." class="flex-1 bg-zinc-950 border border-zinc-700 px-3 py-1 rounded text-sm">
+            <select id="report-kind" onchange="filterReports()" class="bg-zinc-950 border border-zinc-700 px-2 py-1 rounded text-sm">
+                <option value="">All kinds</option>
+                <option>DR</option>
+                <option>hygiene</option>
+                <option>creative</option>
+                <option>flight</option>
+                <option>channel</option>
+                <option>run</option>
+            </select>
+            <button onclick="clearReportFilters()" class="text-xs px-2 bg-zinc-800 border border-zinc-700 rounded">Clear</button>
+            <div class="text-[10px] text-zinc-500 self-center ml-auto">Full content loads on click (sanitized /api/report). Recent first.</div>
+        </div>
+
+        <!-- Reports list -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2" id="reports-list">
+            {% for r in full_reports %}
+            <div class="report-item bg-zinc-900 border border-zinc-800 hover:border-sky-700 rounded-xl px-3 py-2 text-xs flex flex-col"
+                 data-kind="{{ r.kind }}" data-title="{{ r.title|lower }}" data-preview="{{ (r.preview or '')|lower }}" data-path="{{ r.path }}"
+                 onclick="loadReportFull('{{ r.path }}', this)">
+                <div class="flex justify-between">
+                    <div><span class="font-mono text-emerald-400">{{ r.title }}</span> <span class="text-zinc-500">({{ r.kind }})</span></div>
+                    <div class="text-[10px] text-zinc-500">{{ '%.1f'|format(r.age_h or 0) }}h</div>
+                </div>
+                <div class="text-zinc-400 mt-0.5 line-clamp-2">{{ (r.preview or '')[:160] }}</div>
+                <div class="mt-1 text-[10px] text-sky-400">click to load full →</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not full_reports %}
+        <div class="italic text-zinc-500 py-6">No reports indexed yet. Run state-hygiene-reviewer, OPM, or creative flows (they write to hygiene/ decisions/ creative/ ).</div>
+        {% endif %}
+
+        <!-- Full content pane -->
+        <div id="report-content" class="hidden mt-4 border border-zinc-800 rounded-2xl p-4 bg-zinc-950 max-h-[65vh] overflow-auto">
+            <div class="flex justify-between mb-2 text-xs"><div id="report-content-path" class="font-mono text-emerald-400"></div><button onclick="hideReportContent()" class="text-zinc-400">close</button></div>
+            <div id="report-content-body" class="prose prose-invert prose-sm max-w-none"></div>
+        </div>
+
+        <div class="mt-6 text-[10px] text-zinc-500">
+            Data sources: state/hygiene/*.md, state/decisions/DR-*.md, state/creative/*/manifest.json + *flight*.jsonl (778867 L2 CapCut GUI + obs for OPM-006 Notion product pack), state/instructions/organizer-channel-activity.jsonl, last_runs.json. 
+            All served read-only via /api/report (ALLOWED_REPORT_DIRS). This page + /agents close the "demo or coming soon" gap per AGENTS immediate priorities.
+        </div>
+    </div>
+
+    <script>
+        function filterReports() {
+            const q = (document.getElementById('report-search').value || '').toLowerCase();
+            const k = document.getElementById('report-kind').value;
+            document.querySelectorAll('#reports-list .report-item').forEach(el => {
+                const matchQ = !q || (el.dataset.title + ' ' + el.dataset.preview).includes(q);
+                const matchK = !k || el.dataset.kind === k;
+                el.style.display = (matchQ && matchK) ? '' : 'none';
+            });
+        }
+        function clearReportFilters() {
+            document.getElementById('report-search').value = '';
+            document.getElementById('report-kind').value = '';
+            document.querySelectorAll('#reports-list .report-item').forEach(el => el.style.display = '');
+        }
+        async function loadReportFull(path, el) {
+            const pane = document.getElementById('report-content');
+            const body = document.getElementById('report-content-body');
+            const pth = document.getElementById('report-content-path');
+            pane.classList.remove('hidden');
+            pth.textContent = path;
+            body.innerHTML = '<div class="text-xs text-emerald-400">Loading full content from /api/report ...</div>';
+            try {
+                const res = await fetch(`/api/report?path=${encodeURIComponent(path)}`);
+                const j = await res.json();
+                if (j.content && window.marked) {
+                    body.innerHTML = marked.parse(j.content);
+                } else {
+                    body.textContent = j.error || j.content || '(empty)';
+                }
+            } catch(e) {
+                body.textContent = 'Failed: ' + e;
+            }
+            pane.scrollIntoView({block:'start', behavior:'smooth'});
+        }
+        function hideReportContent() {
+            document.getElementById('report-content').classList.add('hidden');
+        }
+        async function runServerGROKReview(runReal) {
+            const el = document.getElementById('review-result');
+            el.classList.remove('hidden');
+            el.innerHTML = 'Fetching live state' + (runReal ? ' + real --yolo review...' : '...');
+            const r = await fetch(`/api/servergrok-review${runReal?'?run_real=true':''}`);
+            const d = await r.json();
+            let h = '';
+            if (d.state_summary_markdown) h += `<div class="text-[10px] text-violet-400">STATE</div><pre class="text-xs whitespace-pre-wrap">${d.state_summary_markdown.slice(0,2800).replace(/</g,'&lt;')}</pre>`;
+            if (d.real_grok_review) h += `<div class="mt-2 text-emerald-400">REVIEW<br><pre class="text-xs">${d.real_grok_review.slice(0,4200).replace(/</g,'&lt;')}</pre></div>`;
+            el.innerHTML = h || JSON.stringify(d).slice(0,400);
+        }
+        async function triggerRealAction(mode) {
+            const cmd = mode.includes('agent') ? `python3 organizer/run_loop.py --mode run-agent --agent ${mode}` : `python3 organizer/run_loop.py --mode ${mode}`;
+            const el = document.getElementById('review-result');
+            el.classList.remove('hidden');
+            el.innerHTML += `\n$ ${cmd}\n`;
+            const r = await fetch('/api/run-command',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:cmd})});
+            const d = await r.json();
+            el.innerHTML += (d.output||'').slice(0,900) + '\n';
+        }
+        window.onload = () => { /* filters ready */ };
+    </script>
+</body>
+</html>

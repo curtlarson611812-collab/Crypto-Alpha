@@ -1,0 +1,21 @@
+{
+  "ctx": "ctx-1783637055",
+  "prev": "ctx-1783636816",
+  "ts": "2026-07-09T22:45:52.892025+00:00",
+  "hhmm": "2245",
+  "dr_id": "DR-20260709-0389",
+  "archived": 3,
+  "restored": 3,
+  "dup_cleanup": 0,
+  "pending": 3,
+  "starv_opm": 477.6,
+  "starv_nft": 287.9,
+  "bloat": {
+    "state_mb": 1194.9,
+    "hygiene_mb": 709.8,
+    "last_runs_kb": 15.2,
+    "ia_lines_state": 10
+  },
+  "channel_note": "0b ctx-1783637055@2245: auto_archive(3)+restore(3)+dup_cleanup(0) do_not_archive_pending",
+  "full_header": "# Post-ctx-1783637055 0b: (review state 3p (2 LAPTOP opm-006 + 1 nft HITL partial wallet-funded) + python3 -m organizer.context health@2245 3p GREEN 1194.9M/709.8M ia10 guardian+reconcile+rev_gate CLOSED + auto-archive(3)+restore(3)+dup_cleanup(0) + record_channel + direct 0b JSON hygiene active/last_runs/todos (0_new f last_ctx=ctx-1783637055) + ia-post + sustain-0b + markers; 5 recent (2 blocked opm-006 + 1 nft HITL partial + unified OPM 0/8); 0 actionable per 039; run-due 7 DUE GREEN; GREEN-L2 3p/106r+; 1194.9M/709.8M root402 src_poll0 07-09 CLEAN; /data SAFE curt:curt. Cites ctx-1783637055+ctx-1783636816/DR-20260709-0389/25x + context:348+ (health/trim/guardian/record/archive) + IA:4/6-12 + AGENTS + run_loop + LOOP + paths + FLYWHEEL + CONSTITUTION + /data SAFE. 0b header only. Update every run.)\n#ctx-1783637055 0b complete GREEN\n#ctx-1783637055-sustain-0b 0b complete GREEN\n\n#ctx-1783636816 0b complete GREEN\n#ctx-1783636816-sustain-0b 0b complete GREEN\n"
+}

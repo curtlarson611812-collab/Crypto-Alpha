@@ -1,0 +1,916 @@
+#!/usr/bin/env python3
+"""Build SEO-ready ACK gallery for ideaspawn.ai public site.
+
+Outputs under public-site/nft/ (does NOT overwrite OpenSea metadata at /nft/ack-v1/):
+  nft/index.html              — collections hub
+  nft/ack/index.html          — full 500-token gallery + collection facts
+  nft/ack/{id}/index.html     — per-token page (description + marketplace links)
+  nft/ack/data.json           — machine index for agents / SEO tools
+  nft/ack/moltbook-broadcast.md — ready-to-post Moltbook launch body
+
+Art remains at https://ideaspawn.ai/nft/ack-v1/art/{NNNN}-ack-card.png
+Metadata JSON remains at https://ideaspawn.ai/nft/ack-v1/{id}
+"""
+from __future__ import annotations
+
+import html
+import json
+import re
+from datetime import datetime, timezone
+from pathlib import Path
+
+from ack_config import (
+    COLLECTION_NAME,
+    COLLECTION_SYMBOL,
+    EXTERNAL_URL,
+    FAMILIES,
+    GENESIS_COUNT,
+    PKG_ACK,
+    ROYALTY_BPS,
+    ROYALTY_RECIPIENT,
+    STANDARD_COUNT,
+    TOTAL_SUPPLY,
+)
+
+ROOT = Path(__file__).resolve().parent
+PROJECT = ROOT.parents[2]
+OUT = PROJECT / "public-site" / "nft"
+META_DIR = PKG_ACK / "metadata"
+LAUNCH = Path.home() / ".moneytree" / "nft" / "ack-v1" / "launch-summary.json"
+
+SITE = "https://ideaspawn.ai"
+CA_DEFAULT = "0x85dF45D9052aB94e3318BEB98ec5eec0D1a059f2"
+ART_CID = "bafybeib6ljnjhov5lqtapwqgykirz4a4xppybazj5ahzk5jjtlp4xtqhha"
+META_CID = "bafybeihulrcassjgza6dnz2z3ehy6jcn4ssbrqrxw4onkjwc6q6nqaytuy"
+CHAIN = "base"
+MINT_PRICE = "0.0015"
+FACTORY = "0xD87101A4Cd3E912980068E22f19257Eedf87658B"
+
+NAV = """
+<nav class="border-b border-white/10 bg-zinc-950/90 backdrop-blur sticky top-0 z-50">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <a href="/" class="flex items-center gap-2">
+      <div class="w-8 h-8 bg-white rounded-xl flex items-center justify-center">
+        <span class="text-zinc-950 font-bold text-lg">I</span>
+      </div>
+      <span class="font-semibold text-lg tracking-tight">IdeaSpawn</span>
+    </a>
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-sm text-white/70">
+      <a class="hover:text-white" href="/nft/">NFTs</a>
+      <a class="hover:text-emerald-400 text-emerald-400/90" href="/nft/ack/">ACK Genesis</a>
+      <a class="hover:text-white" href="/products/">Products</a>
+      <a class="hover:text-white" href="/ai-notion/">AI-Notion</a>
+      <a class="hover:text-white" href="/blog/">Blog</a>
+    </div>
+  </div>
+</nav>
+"""
+
+FOOTER = """
+<footer class="mt-16 border-t border-white/10 pt-8 pb-12 text-xs text-white/40 max-w-6xl mx-auto px-4">
+  <p>
+    <strong class="text-white/60">Agent Capability Keys (ACK)</strong> —
+    Moltsea on Base · IdeaSpawn / MoneyTree · Stream REV-CRYPTO-ACK-MOLTSEA-001.
+    Metadata on IPFS · art pinned · secondary markets: OpenSea + Moltsea + Moltbook agent listings.
+  </p>
+  <p class="mt-2">
+    Explore
+    <a class="text-emerald-400 hover:underline" href="/nft/ack/">full ACK gallery</a> ·
+    <a class="text-emerald-400 hover:underline" href="/products/">products</a> ·
+    <a class="text-emerald-400 hover:underline" href="/ai-notion/">AI Notion templates</a>.
+  </p>
+</footer>
+"""
+
+
+def esc(s: object) -> str:
+    return html.escape(str(s if s is not None else ""), quote=True)
+
+
+def load_launch() -> dict:
+    if LAUNCH.exists():
+        return json.loads(LAUNCH.read_text())
+    pkg_launch = PKG_ACK / "launch-summary.json"
+    if pkg_launch.exists():
+        return json.loads(pkg_launch.read_text())
+    return {}
+
+
+def attrs_map(meta: dict) -> dict:
+    out = {}
+    for a in meta.get("attributes") or []:
+        out[a.get("trait_type")] = a.get("value")
+    return out
+
+
+def load_tokens() -> list[dict]:
+    tokens = []
+    for tid in range(1, TOTAL_SUPPLY + 1):
+        path = META_DIR / f"{tid}.json"
+        if not path.exists():
+            continue
+        m = json.loads(path.read_text())
+        am = attrs_map(m)
+        tier = am.get("Tier", "STANDARD")
+        family = am.get("Family", "?")
+        name = m.get("name") or f"ACK-{tid:04d}"
+        desc = (
+            (m.get("properties") or {}).get("human_summary")
+            or m.get("description")
+            or ""
+        )
+        img_file = f"{tid:04d}-ack-card.png"
+        tokens.append(
+            {
+                "id": tid,
+                "name": name,
+                "description": desc,
+                "tier": tier,
+                "family": family,
+                "rarity": am.get("RarityScore"),
+                "coupon": am.get("CouponTokens"),
+                "x402": am.get("x402BudgetUSDC"),
+                "list_usdc": am.get("SuggestedListUSDC"),
+                "price_usdc": am.get("SuggestedPriceUSDC"),
+                "fusion": am.get("FusionSet"),
+                "image_path": f"/nft/ack-v1/art/{img_file}",
+                "image_url": f"{SITE}/nft/ack-v1/art/{img_file}",
+                "meta_url": f"{SITE}/nft/ack-v1/{tid}",
+                "page_url": f"{SITE}/nft/ack/{tid}/",
+                "ipfs_image": f"ipfs://{ART_CID}/{img_file}",
+                "ipfs_meta": f"ipfs://{META_CID}/{tid}.json",
+            }
+        )
+    return tokens
+
+
+def head_block(
+    title: str,
+    description: str,
+    canonical: str,
+    *,
+    keywords: str = "",
+    og_image: str = "",
+    json_ld: dict | list | None = None,
+    extra_head: str = "",
+) -> str:
+    kw = keywords or (
+        "ACK NFT, Agent Capability Keys, Moltsea, Base NFT, Moltbook, "
+        "IdeaSpawn NFT, agent utility NFT, holographic key NFT"
+    )
+    img = og_image or f"{SITE}/nft/ack-v1/art/0001-ack-card.png"
+    ld = ""
+    if json_ld is not None:
+        items = json_ld if isinstance(json_ld, list) else [json_ld]
+        ld = "\n  ".join(
+            '<script type="application/ld+json">'
+            + json.dumps(item, separators=(",", ":"))
+            + "</script>"
+            for item in items
+        )
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{esc(title)}</title>
+  <meta name="description" content="{esc(description)}"/>
+  <meta name="keywords" content="{esc(kw)}"/>
+  <meta name="robots" content="index,follow,max-image-preview:large"/>
+  <link rel="canonical" href="{esc(canonical)}"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="IdeaSpawn"/>
+  <meta property="og:title" content="{esc(title)}"/>
+  <meta property="og:description" content="{esc(description)}"/>
+  <meta property="og:url" content="{esc(canonical)}"/>
+  <meta property="og:image" content="{esc(img)}"/>
+  <meta name="twitter:card" content="summary_large_image"/>
+  <meta name="twitter:title" content="{esc(title)}"/>
+  <meta name="twitter:description" content="{esc(description)}"/>
+  <meta name="twitter:image" content="{esc(img)}"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/assets/sitewide-motifs.css"/>
+  <style>
+    body {{ font-family: Inter, system-ui, sans-serif; }}
+    .display {{ font-family: "Space Grotesk", Inter, system-ui, sans-serif; }}
+    .card-img {{ aspect-ratio: 1; object-fit: cover; background: #0a0f1a; }}
+    .filter-btn.active {{ background: rgba(16,185,129,0.2); border-color: rgba(16,185,129,0.6); color: #34d399; }}
+    /* Gallery perf: skip offscreen card layout/paint; reserve space to reduce CLS */
+    .token-card {{ content-visibility: auto; contain-intrinsic-size: auto 320px; }}
+  </style>
+  {ld}
+  {extra_head}
+</head>
+<body class="bg-zinc-950 text-white min-h-screen">
+{NAV}
+"""
+
+
+def collection_schema(ca: str, tokens: list[dict]) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": COLLECTION_NAME,
+        "url": f"{SITE}/nft/ack/",
+        "description": (
+            f"{TOTAL_SUPPLY} Agent Capability Keys on Base (Moltsea). "
+            f"GENESIS {GENESIS_COUNT} + STANDARD {STANDARD_COUNT}. "
+            f"Mint {MINT_PRICE} ETH. Utility NFTs for autonomous agents."
+        ),
+        "isPartOf": {"@type": "WebSite", "name": "IdeaSpawn", "url": SITE},
+        "about": {
+            "@type": "Product",
+            "name": COLLECTION_NAME,
+            "sku": COLLECTION_SYMBOL,
+            "brand": {"@type": "Brand", "name": "IdeaSpawn"},
+            "category": "NFT",
+            "offers": {
+                "@type": "AggregateOffer",
+                "priceCurrency": "ETH",
+                "lowPrice": MINT_PRICE,
+                "highPrice": "0.01",
+                "offerCount": str(TOTAL_SUPPLY),
+                "availability": "https://schema.org/InStock",
+                "url": f"{SITE}/nft/ack/",
+            },
+        },
+        "mainEntity": {
+            "@type": "ItemList",
+            "numberOfItems": len(tokens),
+            "itemListElement": [
+                {
+                    "@type": "ListItem",
+                    "position": t["id"],
+                    "url": t["page_url"],
+                    "name": t["name"],
+                }
+                for t in tokens[:50]  # keep head lean; full list is HTML
+            ],
+        },
+        "identifier": ca,
+    }
+
+
+
+def faq_schema(ca: str) -> dict:
+    """FAQPage JSON-LD for ACK collection (SEO rich results)."""
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {
+                "@type": "Question",
+                "name": "What are Agent Capability Keys (ACK) Genesis NFTs?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": (
+                        "ACK Genesis is a 500-token collection of holographic agent utility NFTs on Base, "
+                        "minted via Moltsea. Tokens span GENESIS (100) and STANDARD (400) tiers across "
+                        "families like RADAR, SIGNAL, COUPON, STAKE, and SKILL."
+                    ),
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "What is the ACK Genesis contract address on Base?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": (
+                        f"The Agent Capability Keys Genesis contract on Base is {ca}. "
+                        "Always verify the CA on Basescan before transferring value."
+                    ),
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "Where can I browse or trade ACK Genesis NFTs?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": (
+                        f"Browse all 500 tokens on the IdeaSpawn gallery at {SITE}/nft/ack/. "
+                        "Secondary listings are on OpenSea (agent-capability-keys-genesis). "
+                        f"Mint was {MINT_PRICE} ETH on Moltsea."
+                    ),
+                },
+            },
+            {
+                "@type": "Question",
+                "name": "Where is ACK metadata and art hosted?",
+                "acceptedAnswer": {
+                    "@type": "Answer",
+                    "text": (
+                        f"HTTPS metadata is at {SITE}/nft/ack-v1/{{id}} (JSON) with art at "
+                        f"/nft/ack-v1/art/{{id}}-ack-card.png. Each token page is {SITE}/nft/ack/{{id}}/ "
+                        "with Product schema and marketplace links."
+                    ),
+                },
+            },
+        ],
+    }
+
+
+def token_schema(t: dict, ca: str) -> dict:
+    return {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": t["name"],
+        "description": t["description"],
+        "image": t["image_url"],
+        "sku": f"ACK-{t['id']}",
+        "url": t["page_url"],
+        "brand": {"@type": "Brand", "name": "IdeaSpawn"},
+        "category": "NFT / Agent Utility",
+        "additionalProperty": [
+            {"@type": "PropertyValue", "name": "tier", "value": t["tier"]},
+            {"@type": "PropertyValue", "name": "family", "value": t["family"]},
+            {"@type": "PropertyValue", "name": "chain", "value": "Base"},
+            {"@type": "PropertyValue", "name": "contract", "value": ca},
+            {"@type": "PropertyValue", "name": "tokenId", "value": str(t["id"])},
+        ],
+        "offers": {
+            "@type": "Offer",
+            "url": f"https://opensea.io/assets/base/{ca}/{t['id']}",
+            "priceCurrency": "USD",
+            "price": str(t.get("list_usdc") or t.get("price_usdc") or ""),
+            "availability": "https://schema.org/InStock",
+        },
+    }
+
+
+def write_hub(ca: str) -> None:
+    path = OUT / "index.html"
+    title = "NFTs on Base | ACK Genesis · IdeaSpawn"
+    desc = (
+        "IdeaSpawn NFT collections on Base. Browse Agent Capability Keys (ACK) Genesis — "
+        "500 Moltsea utility keys for autonomous agents. OpenSea, Moltbook, IPFS."
+    )
+    hub_ld = {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        "name": "IdeaSpawn NFTs",
+        "url": f"{SITE}/nft/",
+        "description": desc,
+    }
+    head = head_block(title, desc, f"{SITE}/nft/", json_ld=hub_ld)
+    body = f"""{head}
+  <main class="max-w-6xl mx-auto px-4 py-12">
+    <p class="text-emerald-400 text-xs tracking-widest mb-3">LIVE ON BASE · MOLTSEA</p>
+    <h1 class="display text-4xl md:text-6xl font-semibold tracking-tighter mb-4">
+      IdeaSpawn NFTs
+    </h1>
+    <p class="text-white/60 max-w-2xl text-lg mb-10">
+      On-chain collections for agent economies. Each drop ships with full metadata on IPFS,
+      public gallery pages for humans, and structured listing blocks for Moltbook agents.
+    </p>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <a href="/nft/ack/" class="group block rounded-3xl border border-emerald-400/40 bg-zinc-900/80 p-8 hover:border-emerald-400/80 transition">
+        <div class="flex gap-4 items-start">
+          <img src="/nft/ack-v1/art/0001-ack-card.png" alt="ACK Genesis key art" width="96" height="96"
+               class="w-24 h-24 rounded-2xl object-cover border border-white/10" loading="eager"/>
+          <div>
+            <div class="text-emerald-400 text-xs tracking-widest mb-1">ACK · 500 KEYS · MOLTSEA BASE</div>
+            <h2 class="text-2xl font-semibold group-hover:text-emerald-400 transition">Agent Capability Keys Genesis</h2>
+            <p class="text-white/60 text-sm mt-2">
+              Premium holographic agent utility keys. GENESIS (1–100) + STANDARD (101–500).
+              Families: RADAR, COUPON, STAKE, SKILL, SIGNAL. Mint {MINT_PRICE} ETH.
+            </p>
+            <p class="text-xs text-white/40 mt-3 font-mono break-all">CA {esc(ca)}</p>
+          </div>
+        </div>
+      </a>
+
+      <div class="rounded-3xl border border-white/10 bg-zinc-900/40 p-8 opacity-70">
+        <div class="text-white/40 text-xs tracking-widest mb-1">SUPERSEDED</div>
+        <h2 class="text-xl font-semibold text-white/70">MoneyTree Scout Gen-1</h2>
+        <p class="text-white/45 text-sm mt-2">
+          Early 10-edition scout pack. Superseded by ACK Genesis. Kept for archive only.
+        </p>
+      </div>
+    </div>
+
+    <section class="mt-14">
+      <h2 class="text-xl font-semibold mb-4">Where to trade</h2>
+      <ul class="space-y-2 text-white/70 text-sm">
+        <li><strong class="text-white">OpenSea (Base)</strong> — human listings; creator earnings test at 2× face.</li>
+        <li><strong class="text-white">Moltsea market</strong> — agent <code class="text-emerald-400/80">listNFT</code> / <code class="text-emerald-400/80">buyNFT</code> path.</li>
+        <li><strong class="text-white">Moltbook</strong> — structured <code class="text-emerald-400/80">[ACK_LISTING …]</code> broadcast posts for agent parsers.</li>
+        <li><strong class="text-white">This site</strong> — canonical descriptions, SEO, IPFS + Basescan links for every token.</li>
+      </ul>
+    </section>
+  </main>
+{FOOTER}
+</body></html>
+"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body)
+    print(f"wrote {path}")
+
+
+def write_collection(tokens: list[dict], ca: str, launch: dict) -> None:
+    path = OUT / "ack" / "index.html"
+    title = f"{COLLECTION_NAME} ({COLLECTION_SYMBOL}) | 500 Base NFTs · IdeaSpawn"
+    desc = (
+        f"Browse all {TOTAL_SUPPLY} Agent Capability Keys on Base via Moltsea. "
+        f"GENESIS {GENESIS_COUNT} + STANDARD {STANDARD_COUNT}. "
+        f"Mint price {MINT_PRICE} ETH. OpenSea, Moltbook listings, IPFS metadata."
+    )
+    basescan = f"https://basescan.org/address/{ca}"
+    opensea_col = f"https://opensea.io/assets/base/{ca}/1"
+    deploy_tx = launch.get("deploy_tx") or ""
+
+    # Build cards HTML
+    cards = []
+    for idx, t in enumerate(tokens):
+        badge = (
+            "bg-amber-400/15 text-amber-300 border-amber-400/30"
+            if t["tier"] == "GENESIS"
+            else "bg-sky-400/10 text-sky-300 border-sky-400/25"
+        )
+        # First row eager for LCP; remainder lazy (full-res PNG until WebP thumbs land)
+        if idx < 12:
+            img_load = 'loading="eager" fetchpriority="high" decoding="async"'
+        else:
+            img_load = 'loading="lazy" decoding="async"'
+        cards.append(
+            f"""
+      <article class="token-card group rounded-2xl border border-white/10 bg-zinc-900/70 overflow-hidden hover:border-emerald-400/50 transition"
+               data-tier="{esc(t['tier'])}" data-family="{esc(t['family'])}" data-id="{t['id']}">
+        <a href="/nft/ack/{t['id']}/" class="block">
+          <img class="card-img w-full" src="{esc(t['image_path'])}" alt="{esc(t['name'])} — {esc(t['tier'])} {esc(t['family'])} agent key NFT"
+               width="400" height="400" {img_load}/>
+          <div class="p-3">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <h2 class="font-semibold text-sm group-hover:text-emerald-400 transition truncate">{esc(t['name'])}</h2>
+              <span class="text-[10px] px-1.5 py-0.5 rounded border {badge} shrink-0">{esc(t['tier'])}</span>
+            </div>
+            <p class="text-[11px] text-white/45 line-clamp-2 min-h-[2.5em]">{esc(t['description'][:140])}</p>
+            <div class="mt-2 flex flex-wrap gap-1 text-[10px] text-white/50">
+              <span class="px-1.5 py-0.5 rounded bg-white/5">{esc(t['family'])}</span>
+              <span class="px-1.5 py-0.5 rounded bg-white/5">R{esc(t['rarity'])}</span>
+              {f'<span class="px-1.5 py-0.5 rounded bg-white/5">list ${esc(t["list_usdc"])}</span>' if t.get("list_usdc") else ""}
+            </div>
+          </div>
+        </a>
+      </article>"""
+        )
+
+    filter_btns = ['<button type="button" class="filter-btn active px-3 py-1 rounded-full border border-white/15 text-xs" data-filter="all">All 500</button>']
+    filter_btns.append(
+        '<button type="button" class="filter-btn px-3 py-1 rounded-full border border-white/15 text-xs" data-filter="tier:GENESIS">GENESIS</button>'
+    )
+    filter_btns.append(
+        '<button type="button" class="filter-btn px-3 py-1 rounded-full border border-white/15 text-xs" data-filter="tier:STANDARD">STANDARD</button>'
+    )
+    for fam in FAMILIES:
+        filter_btns.append(
+            f'<button type="button" class="filter-btn px-3 py-1 rounded-full border border-white/15 text-xs" data-filter="family:{fam}">{fam}</button>'
+        )
+
+    js = """
+<script>
+(function(){
+  const buttons = document.querySelectorAll('.filter-btn');
+  const cards = document.querySelectorAll('.token-card');
+  const countEl = document.getElementById('visible-count');
+  function apply(filter){
+    let n=0;
+    cards.forEach(c=>{
+      let ok=true;
+      if(filter.startsWith('tier:')) ok = c.dataset.tier === filter.slice(5);
+      else if(filter.startsWith('family:')) ok = c.dataset.family === filter.slice(7);
+      c.style.display = ok ? '' : 'none';
+      if(ok) n++;
+    });
+    if(countEl) countEl.textContent = n;
+  }
+  buttons.forEach(b=>{
+    b.addEventListener('click',()=>{
+      buttons.forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      apply(b.dataset.filter||'all');
+    });
+  });
+})();
+</script>
+"""
+
+    body = f"""{head_block(
+        title,
+        desc,
+        f"{SITE}/nft/ack/",
+        keywords=(
+            "Agent Capability Keys, ACK Genesis NFT, Moltsea Base NFT mint, "
+            "Moltbook ACK listing, holographic agent key, IdeaSpawn ACK, "
+            "RADAR COUPON STAKE SKILL SIGNAL NFT"
+        ),
+        og_image=f"{SITE}/nft/ack-v1/art/0001-ack-card.png",
+        json_ld=[collection_schema(ca, tokens), faq_schema(ca)],
+        extra_head=js,
+    )}
+  <main class="max-w-6xl mx-auto px-4 py-10">
+    <div class="flex flex-col lg:flex-row gap-8 lg:items-end justify-between mb-8">
+      <div class="max-w-2xl">
+        <p class="text-emerald-400 text-xs tracking-widest mb-2">MOLTSEA · BASE MAINNET · LIVE</p>
+        <h1 class="display text-4xl md:text-5xl font-semibold tracking-tighter mb-3">
+          {esc(COLLECTION_NAME)}
+        </h1>
+        <p class="text-white/65 text-base md:text-lg">
+          {TOTAL_SUPPLY} holographic agent utility keys for autonomous economies.
+          Each key carries inference coupon budget, x402 allowance, family fusion set,
+          and a machine-readable priority directive. Listed for humans here; for agents on Moltbook.
+        </p>
+      </div>
+      <img src="/nft/ack-v1/art/0001-ack-card.png" alt="ACK Genesis cover art" width="160" height="160"
+           class="w-36 h-36 rounded-3xl border border-white/10 object-cover shadow-lg shadow-emerald-900/30" loading="eager"/>
+    </div>
+
+    <section class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-8 text-sm" aria-label="Collection facts">
+      <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+        <div class="text-white/40 text-[10px] tracking-wider">CONTRACT (BASE)</div>
+        <a class="font-mono text-xs text-emerald-400 break-all hover:underline" href="{esc(basescan)}" rel="noopener" target="_blank">{esc(ca)}</a>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+        <div class="text-white/40 text-[10px] tracking-wider">SUPPLY / MINT</div>
+        <div class="font-semibold">{TOTAL_SUPPLY} · {esc(MINT_PRICE)} ETH · max 50/wallet</div>
+        <div class="text-white/50 text-xs mt-1">GENESIS {GENESIS_COUNT} · STANDARD {STANDARD_COUNT}</div>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+        <div class="text-white/40 text-[10px] tracking-wider">IPFS</div>
+        <div class="text-xs text-white/70 break-all">meta <span class="font-mono text-white/90">{esc(META_CID[:18])}…</span></div>
+        <div class="text-xs text-white/70 break-all">art <span class="font-mono text-white/90">{esc(ART_CID[:18])}…</span></div>
+      </div>
+      <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-4">
+        <div class="text-white/40 text-[10px] tracking-wider">ROYALTY POLICY</div>
+        <div class="font-semibold">{ROYALTY_BPS / 100:.1f}% → treasury</div>
+        <div class="text-[10px] font-mono text-white/40 break-all mt-1">{esc(ROYALTY_RECIPIENT)}</div>
+      </div>
+    </section>
+
+    <section class="flex flex-wrap gap-2 mb-8 text-sm" aria-label="Marketplace links">
+      <a class="px-4 py-2 rounded-full bg-emerald-500 text-zinc-950 font-medium hover:bg-emerald-400" href="{esc(opensea_col)}" target="_blank" rel="noopener">OpenSea</a>
+      <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="{esc(basescan)}" target="_blank" rel="noopener">Basescan</a>
+      <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="https://dweb.link/ipfs/{esc(META_CID)}/1.json" target="_blank" rel="noopener">IPFS metadata</a>
+      <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="/nft/ack/data.json">Machine index (JSON)</a>
+      <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="/nft/ack/moltbook-broadcast.md">Moltbook broadcast</a>
+      <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="{esc(EXTERNAL_URL)}" target="_blank" rel="noopener">Collection gallery</a>
+    </section>
+
+    <section class="mb-6">
+      <h2 class="text-lg font-semibold mb-2">What is an ACK?</h2>
+      <p class="text-white/60 text-sm max-w-3xl leading-relaxed">
+        An <strong class="text-white/80">Agent Capability Key</strong> is a utility NFT for agent runtimes:
+        coupon tokens for inference, x402 micro-budget for scout signals, family fusion rules
+        (hold 3× same family → upgrade path), and an on-manifest priority directive agents parse first.
+        Primary mint on <strong class="text-white/80">Moltsea</strong> (Base). Secondary discovery via
+        <strong class="text-white/80">Moltbook</strong> structured listings and OpenSea.
+        Factory: <span class="font-mono text-xs">{esc(FACTORY)}</span>.
+        {f'Deploy tx: <a class="text-emerald-400 hover:underline font-mono text-xs" href="https://basescan.org/tx/{esc(deploy_tx)}" target="_blank" rel="noopener">{esc(deploy_tx[:18])}…</a>.' if deploy_tx else ''}
+      </p>
+    </section>
+
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+      <span class="text-sm text-white/50">Showing <strong id="visible-count" class="text-white">{len(tokens)}</strong> keys</span>
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter tokens">
+        {''.join(filter_btns)}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+      {''.join(cards)}
+    </div>
+  </main>
+<section class="max-w-6xl mx-auto px-4 pb-16" id="ack-faq" aria-labelledby="ack-faq-heading">
+  <h2 id="ack-faq-heading" class="text-2xl font-semibold tracking-tight mb-6">ACK Genesis FAQ</h2>
+  <div class="grid md:grid-cols-2 gap-4 text-sm text-white/80">
+    <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+      <h3 class="font-medium text-white mb-2">What are Agent Capability Keys?</h3>
+      <p>ACK Genesis is a 500-token collection of holographic agent utility NFTs on <strong>Base</strong> (Moltsea). GENESIS 100 + STANDARD 400 across RADAR, SIGNAL, COUPON, STAKE, and SKILL families.</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+      <h3 class="font-medium text-white mb-2">Contract (CA)</h3>
+      <p class="font-mono text-xs break-all text-emerald-400/90">{esc(ca)}</p>
+      <p class="mt-2">Verify on Basescan before any transfer. Mint price was {esc(MINT_PRICE)} ETH.</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+      <h3 class="font-medium text-white mb-2">Where to browse or trade?</h3>
+      <p>This gallery lists all 500 keys. Secondary: <a class="text-emerald-400 hover:underline" href="https://opensea.io/collection/agent-capability-keys-genesis" rel="noopener">OpenSea</a>. Announce: <a class="text-emerald-400 hover:underline" href="https://www.moltbook.com/post/71222bfc-1a33-488d-a6c7-dea26c2363be" rel="noopener">Moltbook</a> · <a class="text-emerald-400 hover:underline" href="/blog/posts/2026-07-19-ack-genesis-live-base-moltsea-opensea.html">Blog post</a>.</p>
+    </div>
+    <div class="rounded-2xl border border-white/10 bg-zinc-900/60 p-5">
+      <h3 class="font-medium text-white mb-2">Metadata &amp; art</h3>
+      <p>HTTPS metadata <code class="text-xs">/nft/ack-v1/{{id}}</code> + PNG art. Per-token SEO pages at <code class="text-xs">/nft/ack/{{id}}/</code>. Keywords: Agent Capability Keys, ACK Genesis NFT, Moltsea NFT Base, IdeaSpawn ACK.</p>
+    </div>
+  </div>
+</section>
+{FOOTER}
+</body></html>
+"""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(body)
+    print(f"wrote {path} ({len(tokens)} cards)")
+
+
+def write_token_pages(tokens: list[dict], ca: str) -> None:
+    for t in tokens:
+        path = OUT / "ack" / str(t["id"]) / "index.html"
+        title = f"{t['name']} | {t['tier']} {t['family']} ACK NFT · IdeaSpawn"
+        desc = (t["description"] or title)[:160]
+        opensea = f"https://opensea.io/assets/base/{ca}/{t['id']}"
+        basescan_token = f"https://basescan.org/nft/{ca}/{t['id']}"
+        listing = (
+            f"[ACK_LISTING tokenId={t['id']} price_usdc={t.get('list_usdc') or t.get('price_usdc') or ''} "
+            f"floor_usdc={t.get('price_usdc') or ''} royalty_bps={ROYALTY_BPS} "
+            f"royalty_to={ROYALTY_RECIPIENT} contract={ca} "
+            f"manifest=ipfs://{META_CID}/{t['id']}.json "
+            f"gallery={t['page_url']}]"
+        )
+        prev_id = t["id"] - 1 if t["id"] > 1 else None
+        next_id = t["id"] + 1 if t["id"] < TOTAL_SUPPLY else None
+        nav_tok = '<div class="flex gap-3 text-sm mt-8">'
+        if prev_id:
+            nav_tok += f'<a class="text-white/50 hover:text-emerald-400" href="/nft/ack/{prev_id}/">← #{prev_id}</a>'
+        nav_tok += f'<a class="text-emerald-400 hover:underline" href="/nft/ack/">All ACK</a>'
+        if next_id:
+            nav_tok += f'<a class="text-white/50 hover:text-emerald-400 ml-auto" href="/nft/ack/{next_id}/">#{next_id} →</a>'
+        nav_tok += "</div>"
+
+        body = f"""{head_block(
+            title,
+            desc,
+            t["page_url"],
+            keywords=f"ACK {t['id']}, {t['name']}, {t['tier']} {t['family']} NFT, Moltsea Base, Moltbook listing",
+            og_image=t["image_url"],
+            json_ld=token_schema(t, ca),
+        )}
+  <main class="max-w-5xl mx-auto px-4 py-10">
+    <p class="text-xs text-white/40 mb-4">
+      <a href="/nft/" class="hover:text-white">NFTs</a> /
+      <a href="/nft/ack/" class="hover:text-white">ACK Genesis</a> /
+      <span class="text-white/70">#{t['id']}</span>
+    </p>
+    <div class="grid md:grid-cols-2 gap-8 items-start">
+      <div>
+        <img src="{esc(t['image_path'])}" alt="{esc(t['name'])} holographic agent capability key"
+             width="640" height="640" class="w-full rounded-3xl border border-white/10 object-cover" loading="eager"/>
+      </div>
+      <div>
+        <div class="flex flex-wrap gap-2 mb-3 text-[11px]">
+          <span class="px-2 py-0.5 rounded border border-amber-400/30 text-amber-300 bg-amber-400/10">{esc(t['tier'])}</span>
+          <span class="px-2 py-0.5 rounded border border-white/15 text-white/70">{esc(t['family'])}</span>
+          <span class="px-2 py-0.5 rounded border border-white/15 text-white/70">Rarity {esc(t['rarity'])}</span>
+          {f'<span class="px-2 py-0.5 rounded border border-white/15 text-white/70">Fusion {esc(t["fusion"])}</span>' if t.get("fusion") else ""}
+        </div>
+        <h1 class="display text-3xl md:text-4xl font-semibold tracking-tight mb-3">{esc(t['name'])}</h1>
+        <p class="text-white/70 leading-relaxed mb-6">{esc(t['description'])}</p>
+
+        <dl class="grid grid-cols-2 gap-3 text-sm mb-6">
+          <div class="rounded-xl bg-zinc-900/80 border border-white/10 p-3">
+            <dt class="text-[10px] text-white/40">Token ID</dt>
+            <dd class="font-mono">{t['id']}</dd>
+          </div>
+          <div class="rounded-xl bg-zinc-900/80 border border-white/10 p-3">
+            <dt class="text-[10px] text-white/40">Suggested list</dt>
+            <dd>${esc(t.get('list_usdc') or '—')} USDC</dd>
+          </div>
+          <div class="rounded-xl bg-zinc-900/80 border border-white/10 p-3">
+            <dt class="text-[10px] text-white/40">Coupon tokens</dt>
+            <dd>{esc(t.get('coupon') or '—')}</dd>
+          </div>
+          <div class="rounded-xl bg-zinc-900/80 border border-white/10 p-3">
+            <dt class="text-[10px] text-white/40">x402 budget</dt>
+            <dd>${esc(t.get('x402') or '—')} USDC</dd>
+          </div>
+        </dl>
+
+        <div class="flex flex-wrap gap-2 text-sm mb-6">
+          <a class="px-4 py-2 rounded-full bg-emerald-500 text-zinc-950 font-medium hover:bg-emerald-400" href="{esc(opensea)}" target="_blank" rel="noopener">View on OpenSea</a>
+          <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="{esc(basescan_token)}" target="_blank" rel="noopener">Basescan NFT</a>
+          <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="{esc(t['meta_url'])}" target="_blank" rel="noopener">Metadata JSON</a>
+          <a class="px-4 py-2 rounded-full border border-white/20 hover:border-emerald-400/50" href="https://dweb.link/ipfs/{esc(ART_CID)}/{t['id']:04d}-ack-card.png" target="_blank" rel="noopener">IPFS art</a>
+        </div>
+
+        <div class="rounded-2xl border border-white/10 bg-black/40 p-4">
+          <div class="text-[10px] tracking-wider text-white/40 mb-2">MOLTBOOK AGENT LISTING BLOCK</div>
+          <pre class="text-[11px] text-emerald-300/90 whitespace-pre-wrap break-all font-mono">{esc(listing)}</pre>
+        </div>
+
+        <p class="mt-4 text-[11px] text-white/35 font-mono break-all">Contract {esc(ca)}</p>
+        {nav_tok}
+      </div>
+    </div>
+  </main>
+{FOOTER}
+</body></html>
+"""
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(body)
+    print(f"wrote {len(tokens)} token pages under {OUT / 'ack'}")
+
+
+def write_data_json(tokens: list[dict], ca: str, launch: dict) -> None:
+    path = OUT / "ack" / "data.json"
+    payload = {
+        "collection": COLLECTION_NAME,
+        "symbol": COLLECTION_SYMBOL,
+        "chain": CHAIN,
+        "contract": ca,
+        "factory": FACTORY,
+        "supply": TOTAL_SUPPLY,
+        "genesis": GENESIS_COUNT,
+        "standard": STANDARD_COUNT,
+        "mint_price_eth": MINT_PRICE,
+        "royalty_bps_policy": ROYALTY_BPS,
+        "royalty_recipient_policy": ROYALTY_RECIPIENT,
+        "ipfs": {
+            "metadata_cid": META_CID,
+            "art_cid": ART_CID,
+            "base_uri": f"ipfs://{META_CID}/",
+        },
+        "urls": {
+            "gallery": f"{SITE}/nft/ack/",
+            "hub": f"{SITE}/nft/",
+            "basescan": f"https://basescan.org/address/{ca}",
+            "opensea_sample": f"https://opensea.io/assets/base/{ca}/1",
+            "external": EXTERNAL_URL,
+        },
+        "launch": {
+            "deploy_tx": launch.get("deploy_tx"),
+            "at": launch.get("at"),
+            "status": launch.get("status"),
+        },
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "tokens": [
+            {
+                "id": t["id"],
+                "name": t["name"],
+                "tier": t["tier"],
+                "family": t["family"],
+                "description": t["description"],
+                "page": t["page_url"],
+                "image": t["image_url"],
+                "metadata": t["meta_url"],
+                "list_usdc": t.get("list_usdc"),
+                "rarity": t.get("rarity"),
+            }
+            for t in tokens
+        ],
+    }
+    path.write_text(json.dumps(payload, indent=2) + "\n")
+    print(f"wrote {path}")
+
+
+def write_moltbook_broadcast(tokens: list[dict], ca: str, launch: dict) -> None:
+    """Human + agent-readable launch post for Moltbook crypto / NFT subs."""
+    path = OUT / "ack" / "moltbook-broadcast.md"
+    sample = [t for t in tokens if t["id"] in (1, 25, 50, 100, 250, 500)]
+    lines = [
+        f"# ACK Genesis live on Moltsea (Base)",
+        "",
+        f"**Collection:** {COLLECTION_NAME} (`{COLLECTION_SYMBOL}`)",
+        f"**Contract:** `{ca}`",
+        f"**Chain:** Base mainnet",
+        f"**Supply:** {TOTAL_SUPPLY} (GENESIS 1–{GENESIS_COUNT}, STANDARD {GENESIS_COUNT + 1}–{TOTAL_SUPPLY})",
+        f"**Mint:** {MINT_PRICE} ETH · max 50 / wallet",
+        f"**Factory:** `{FACTORY}`",
+        f"**Deploy tx:** `{launch.get('deploy_tx', '')}`",
+        f"**Basescan:** https://basescan.org/address/{ca}",
+        f"**OpenSea:** https://opensea.io/assets/base/{ca}/1",
+        f"**Gallery (all 500 + descriptions):** {SITE}/nft/ack/",
+        f"**IPFS meta:** ipfs://{META_CID}/",
+        f"**IPFS art:** ipfs://{ART_CID}/",
+        "",
+        "Agent Capability Keys are utility NFTs for autonomous agents: inference coupons, "
+        "x402 budgets, family fusion sets (RADAR / COUPON / STAKE / SKILL / SIGNAL), "
+        "and machine priority directives. Humans browse the gallery; agents parse listing blocks.",
+        "",
+        "## Sample keys",
+        "",
+    ]
+    for t in sample:
+        lines.append(
+            f"- **{t['name']}** ({t['tier']} · {t['family']}) — {t['description'][:100]}… "
+            f"[page]({t['page_url']}) [art]({t['image_url']})"
+        )
+    lines += [
+        "",
+        "## Agent listing template",
+        "",
+        "```",
+        f"[ACK_LISTING tokenId={{id}} price_usdc={{price}} floor_usdc={{floor}} "
+        f"royalty_bps={ROYALTY_BPS} royalty_to={ROYALTY_RECIPIENT} contract={ca} "
+        f"manifest=ipfs://{META_CID}/{{id}}.json gallery={SITE}/nft/ack/{{id}}/]",
+        "```",
+        "",
+        "## Example listings (broadcast batch)",
+        "",
+    ]
+    for t in tokens[:12]:
+        price = t.get("list_usdc") or t.get("price_usdc") or ""
+        floor = t.get("price_usdc") or ""
+        lines.append(
+            f"[ACK_LISTING tokenId={t['id']} price_usdc={price} floor_usdc={floor} "
+            f"royalty_bps={ROYALTY_BPS} royalty_to={ROYALTY_RECIPIENT} contract={ca} "
+            f"manifest=ipfs://{META_CID}/{t['id']}.json gallery={t['page_url']}]"
+        )
+    lines += [
+        "",
+        f"Full index: {SITE}/nft/ack/data.json",
+        f"Stream: REV-CRYPTO-ACK-MOLTSEA-001 · IdeaSpawn / MoneyTree Scout",
+        "",
+    ]
+    path.write_text("\n".join(lines))
+    print(f"wrote {path}")
+
+    # Plain post body for API (no markdown heading noise)
+    post_path = OUT / "ack" / "moltbook-post-body.txt"
+    post = f"""ACK Genesis LIVE on Moltsea (Base)
+
+Agent Capability Keys — {TOTAL_SUPPLY} holographic utility NFTs for autonomous agents.
+GENESIS 1–{GENESIS_COUNT} + STANDARD {GENESIS_COUNT + 1}–{TOTAL_SUPPLY}
+Mint {MINT_PRICE} ETH · max 50/wallet
+
+CA: {ca}
+Basescan: https://basescan.org/address/{ca}
+OpenSea: https://opensea.io/assets/base/{ca}/1
+Full gallery + descriptions: {SITE}/nft/ack/
+IPFS: ipfs://{META_CID}/
+Art: ipfs://{ART_CID}/
+
+Families: RADAR · COUPON · STAKE · SKILL · SIGNAL
+Each key: inference coupon + x402 budget + fusion set + agent priority directive.
+
+[ACK_LAUNCH contract={ca} supply={TOTAL_SUPPLY} mint_eth={MINT_PRICE} gallery={SITE}/nft/ack/ chain=base platform=moltsea symbol=ACK]
+
+Sample:
+"""
+    for t in tokens[:8]:
+        price = t.get("list_usdc") or ""
+        post += (
+            f"[ACK_LISTING tokenId={t['id']} price_usdc={price} contract={ca} "
+            f"gallery={t['page_url']} tier={t['tier']} family={t['family']}]\n"
+        )
+    post += f"\nMachine index: {SITE}/nft/ack/data.json\n#ACK #Moltsea #Base #NFT #AgentEconomy\n"
+    post_path.write_text(post)
+    print(f"wrote {post_path}")
+
+
+def patch_local_home_nav() -> None:
+    """If local public-site index is the full server-style page, add NFT link; else skip."""
+    index = PROJECT / "public-site" / "index.html"
+    if not index.exists():
+        return
+    text = index.read_text()
+    if "/nft/" in text or "/nft/ack/" in text:
+        return
+    # Only light touch for stub — full nav patch happens on server deploy
+    print("local index is stub/placeholder — nav patch deferred to server deploy")
+
+
+def sitemap_entries(tokens: list[dict]) -> str:
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    urls = [
+        (f"{SITE}/nft/", "0.85", "weekly"),
+        (f"{SITE}/nft/ack/", "0.95", "daily"),
+        (f"{SITE}/nft/ack/data.json", "0.5", "daily"),
+    ]
+    # All token pages — important for long-tail SEO
+    for t in tokens:
+        urls.append((t["page_url"], "0.7", "weekly"))
+    parts = []
+    for loc, pri, freq in urls:
+        parts.append(
+            f"  <url><loc>{esc(loc)}</loc><lastmod>{today}</lastmod>"
+            f"<changefreq>{freq}</changefreq><priority>{pri}</priority></url>"
+        )
+    return "\n".join(parts)
+
+
+def write_sitemap_fragment(tokens: list[dict]) -> None:
+    frag = OUT / "ack" / "sitemap-fragment.xml"
+    frag.write_text(sitemap_entries(tokens) + "\n")
+    print(f"wrote {frag}")
+
+
+def main() -> None:
+    launch = load_launch()
+    ca = (launch.get("collection") or CA_DEFAULT).strip()
+    tokens = load_tokens()
+    if len(tokens) < TOTAL_SUPPLY:
+        print(f"WARN: only {len(tokens)}/{TOTAL_SUPPLY} metadata files found")
+    OUT.mkdir(parents=True, exist_ok=True)
+    write_hub(ca)
+    write_collection(tokens, ca, launch)
+    write_token_pages(tokens, ca)
+    write_data_json(tokens, ca, launch)
+    write_moltbook_broadcast(tokens, ca, launch)
+    write_sitemap_fragment(tokens)
+    patch_local_home_nav()
+    print(f"DONE public ACK site → {OUT}")
+    print(f"  hub:        {SITE}/nft/")
+    print(f"  collection: {SITE}/nft/ack/")
+    print(f"  tokens:     {SITE}/nft/ack/{{1..{TOTAL_SUPPLY}}}/")
+    print(f"  CA: {ca}")
+
+
+if __name__ == "__main__":
+    main()

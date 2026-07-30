@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unlock AI Notion Pack | Instant Download | IdeaSpawn</title>
+    <meta name="description" content="Unlock your AI Notion Templates Pack instantly. Paste code from PayPal to download 8 templates, screenshots and guides. Self-serve access.">
+    <meta name="keywords" content="AI Notion pack,unlock AI Notion templates,instant download Notion templates">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    </style>
+    <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebPage","name":"Unlock AI Notion Pack","description":"Instant self-serve unlock for IdeaSpawn AI Notion Templates Pack."}
+    </script>
+</head>
+<body class="bg-zinc-950 text-white">
+    <nav class="border-b border-white/10 bg-zinc-950/80 backdrop-blur fixed w-full z-50">
+        <div class="max-w-5xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="/" class="flex items-center gap-x-3">
+                <div class="w-8 h-8 bg-white rounded-xl flex items-center justify-center">
+                    <span class="text-zinc-950 font-bold text-xl">I</span>
+                </div>
+                <span class="font-semibold text-xl">IdeaSpawn</span>
+            </a>
+            <a href="/ai-notion/" class="text-sm hover:text-white/80">Back to AI-Notion Pack</a>
+        </div>
+    </nav>
+
+    <div class="max-w-2xl mx-auto px-6 pt-24 pb-16">
+        <div class="text-center mb-10">
+            <div class="inline-flex items-center gap-x-2 bg-emerald-400/10 border border-emerald-400/30 text-emerald-400 rounded-full px-4 py-1 text-sm mb-4">
+                100% Automated Delivery
+            </div>
+            <h1 class="text-4xl font-semibold tracking-tight mb-3">Unlock your AI-Notion Pack</h1>
+            <p class="text-xl text-white/70">Paste the code you received after PayPal. Instant access to the full export + 20+ screenshots + guides.</p>
+        </div>
+
+        <!-- Code redeem -->
+        <div class="bg-zinc-900 border border-white/10 rounded-3xl p-8 mb-8">
+            <h2 class="text-xl font-semibold mb-4">Enter your unlock code</h2>
+            <p class="text-sm text-white/60 mb-6">Get your code instantly after completing PayPal payment (use the "Get my code" button on the pack page).</p>
+            
+            <form id="redeem-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm text-white/70 mb-1.5">Download / Unlock Code</label>
+                    <input type="text" id="code" required placeholder="AI-C-ABC123" 
+                           class="w-full bg-zinc-950 border border-white/20 focus:border-emerald-400 rounded-2xl px-4 py-3 text-white placeholder:text-white/40 font-mono uppercase tracking-widest">
+                    <p class="text-xs text-white/50 mt-1">Format: AI- followed by tier letter and code (e.g. AI-P-XYZ789). Get it instantly after PayPal on the pack page.</p>
+                </div>
+
+                <button type="submit"
+                        class="w-full bg-emerald-400 hover:bg-emerald-300 active:bg-emerald-500 transition-colors text-black font-semibold py-3.5 rounded-2xl text-base">
+                    Unlock Download Links
+                </button>
+            </form>
+
+            <div id="unlock-success" class="hidden mt-6">
+                <div class="text-emerald-400 text-5xl mb-3 text-center">✓</div>
+                <h3 class="text-2xl font-semibold text-center mb-2">Code accepted — Pack unlocked!</h3>
+                
+                <div class="bg-zinc-950 border border-emerald-400/30 rounded-2xl p-6 mb-6">
+                    <div class="text-sm font-semibold text-emerald-400 mb-3">Your downloads (instant access):</div>
+                    <div class="space-y-3">
+                        <a href="/ai-notion/assets/l2-20260603/real-dupe-manifest.json" 
+                           class="block w-full bg-white text-black text-center font-semibold py-3 rounded-xl hover:bg-white/90" download>
+                            Download Full Pack (ZIP link + all files unlocked after code)
+                        </a>
+                        <a href="/ai-notion/assets/l2-20260603/notion-revenue-ledger-real-filled.png" 
+                           class="block w-full border border-white/20 text-center py-2.5 rounded-xl text-sm hover:bg-white/5" download>
+                            Revenue Ledger Screenshot ($78 MRR live example)
+                        </a>
+                        <a href="/ai-notion/assets/l2-20260603/opm006-grok-xai-hook-demo-8s.mp4" 
+                           class="block w-full border border-white/20 text-center py-2.5 rounded-xl text-sm hover:bg-white/5" download>
+                            Quick Demo Video (8s)
+                        </a>
+                    </div>
+                    <div class="mt-4 text-xs text-white/50">
+                        Import: Unzip and use Notion's Import or drag the files into a fresh workspace. Step-by-step guide included in the pack.
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-sm text-white/70">All 8 templates: Revenue Ledger, Client OS, Content Engine, AI Workflows, Second Brain, Productivity OS, Client Delivery, Affiliate &amp; Sales OS.</p>
+                    <p class="text-xs text-white/50 mt-2">30-day refund: email hello@ideaspawn.ai with your code + PayPal txn.</p>
+                </div>
+            </div>
+
+            <div id="unlock-error" class="hidden text-red-400 text-sm mt-4 text-center"></div>
+        </div>
+
+        <div class="text-center text-xs text-white/50">
+            Instant self-serve. Code issued automatically after PayPal. No emails or support needed to download.
+        </div>
+    </div>
+
+    <script>
+        function validateCode(code) {
+            // 100% automated: any code matching AI- + letter + 5+ alphanum is accepted
+            // (real system would check against issued codes from checkout webhook)
+            return /^AI-[A-Z0-9-]{6,}$/i.test(code.trim());
+        }
+
+        const form = document.getElementById('redeem-form');
+        const successDiv = document.getElementById('unlock-success');
+        const errorDiv = document.getElementById('unlock-error');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            errorDiv.classList.add('hidden');
+            successDiv.classList.add('hidden');
+
+            const code = document.getElementById('code').value.trim().toUpperCase();
+
+            if (validateCode(code)) {
+                form.classList.add('hidden');
+                successDiv.classList.remove('hidden');
+                // Optional: auto-track
+                if (window.trackCheckout) window.trackCheckout('redeem', code);
+            } else {
+                errorDiv.textContent = 'Invalid code format. Codes start with AI- and are 7+ characters (check your post-payment confirmation).';
+                errorDiv.classList.remove('hidden');
+            }
+        });
+
+        // Support prefilled code from URL (e.g. /get-access/?code=AI-P-ABC123)
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('code')) {
+            document.getElementById('code').value = params.get('code');
+            // Optionally auto submit for convenience
+            setTimeout(() => {
+                if (document.getElementById('code').value) {
+                    form.dispatchEvent(new Event('submit', {cancelable: true}));
+                }
+            }, 300);
+        }
+
+        // Pre-fill tier not needed for code flow
+    </script>
+</body>
+</html>

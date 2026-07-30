@@ -1,0 +1,44 @@
+{
+  "opm_pack": "OPM-006 Scout Cycle 1 Screenshot Batch",
+  "version": "2.1-scout",
+  "built_from": "pending 2026-06-20T01-11-38-opm-006-real-notion-screenshots-batch-511307",
+  "source": "Laptop Operator grim/real Notion dupe (SUB-001/003/005/008/010/014)",
+  "build_date": "2026-06-20T01:15:47.006364+00:00",
+  "last_sustain": "2026-06-20T04:54:22+00:00",
+  "last_sustain_ctx": "ctx-1781931210",
+  "executor": "Laptop Operator (pending); server prep by MoneyTree Organizer",
+  "status": "blocked_awaiting_l2_build",
+  "scout_cycle": 1,
+  "capture_checklist": {
+    "SUB-001": "Second Brain: inbox, tags filter, search, favorites",
+    "SUB-003": "Productivity OS: today, habits, weekly review, homepage",
+    "SUB-005": "Client Delivery: Kanban, milestones, feedback, invoice link",
+    "SUB-008": "Sales OS: pipeline stages, deal card, rollup",
+    "SUB-010": "Affiliate OS: partner dashboard, commission table, payout",
+    "SUB-014": "60s micro-demo per template OR one 5min pack tour"
+  },
+  "guides_ssot": "/data/state/knowledge/opm-006/setup-guides/",
+  "visuals_expected": [],
+  "videos_expected": [],
+  "lander_placeholders": "deep-dives dashed slots \u2192 swap to l2-20260620-scout/ on operator complete",
+  "routing": "LAPTOP",
+  "delay_ok": true,
+  "note": "User aware Operator busy \u2014 delay OK per instruction context",
+  "server_cycle1b": [
+    "SUB-025 listings/lemon-squeezy-copy.md",
+    "SUB-027 listings/tiktok-hook-scripts.md",
+    "SUB-029 lander pricing strike-through"
+  ],
+  "blocker": "BUILD\u2192PRODUCTIZE prerequisite (151644) before rung-3 scout capture; headless no GUI",
+  "headless_probe": {
+    "display": null,
+    "grim": false,
+    "firefox": false,
+    "chromium": false,
+    "ts": "2026-06-20T04:54:22+00:00"
+  },
+  "pending_queue": [
+    "511307-scout-blocked",
+    "151644-l2-build-p0"
+  ]
+}

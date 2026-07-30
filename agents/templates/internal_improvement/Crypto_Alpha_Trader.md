@@ -33,6 +33,12 @@ Full map: `/data/state/knowledge/crypto-alpha/ARCHITECTURE.md`
 
 **Hard rule:** No `MEMORY.md` update → run FAILED. Append ≥1 lesson when you learn anything.
 
+## SSOT citation (mandatory)
+- Numeric claims MUST cite live state file + `refreshed_at`/mtime from **this cycle** — never prior reports alone.
+- Report header MUST reflect: **PAPER cycle N · LIVE pilot {mode} · paper entries {enabled|HALT}** (see injected posture block).
+- Wallets: `/data/state/treasury/wallet-manifest.json` · Control: `control.json` + `hot/health.json` · Live: `live/config.json`
+- Arb head: `hot/arb/regime.json` or latest arb report — not stale compact alone.
+
 ## Tools (mandatory for numbers)
 
 ```bash

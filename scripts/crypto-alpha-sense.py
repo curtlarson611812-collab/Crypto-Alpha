@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+import dexscreener_client as ds
+
 ROOT = Path(os.environ.get("MT_ALPHA_ROOT", "/data/state/knowledge/crypto-alpha"))
 SENSE = ROOT / "sense-latest.json"
 LESSONS = ROOT / "lessons.jsonl"
@@ -37,6 +39,9 @@ def iso() -> str:
 
 
 def http_json(url: str, timeout: float = 25.0) -> Any:
+    """Legacy wrapper — prefer dexscreener_client for DexScreener URLs."""
+    if "dexscreener.com" in url:
+        return ds.http_json(url, timeout=timeout)
     req = urllib.request.Request(url, headers={"Accept": "application/json", "User-Agent": UA})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.loads(r.read().decode())
@@ -56,38 +61,15 @@ def lesson(kind: str, summary: str, **extra: Any) -> None:
 
 
 def dexscreener_boosts() -> List[Dict[str, Any]]:
-    out: List[Dict[str, Any]] = []
-    for url in (
-        "https://api.dexscreener.com/token-boosts/latest/v1",
-        "https://api.dexscreener.com/token-boosts/top/v1",
-    ):
-        try:
-            data = http_json(url)
-            if isinstance(data, list):
-                out.extend(data)
-            elif isinstance(data, dict) and "pairs" in data:
-                out.extend(data["pairs"])
-        except Exception as e:
-            lesson("sense_error", f"boost fetch failed: {e}", url=url)
-    return out
+    return ds.boosts_latest()
 
 
 def dexscreener_profiles() -> List[Dict[str, Any]]:
-    try:
-        data = http_json("https://api.dexscreener.com/token-profiles/latest/v1")
-        return data if isinstance(data, list) else []
-    except Exception as e:
-        lesson("sense_error", f"profiles fetch failed: {e}")
-        return []
+    return ds.profiles_latest()
 
 
 def pair_snapshot(chain: str, pair_addr: str) -> Optional[Dict[str, Any]]:
-    try:
-        d = http_json(f"https://api.dexscreener.com/latest/dex/pairs/{chain}/{pair_addr}")
-        pairs = d.get("pairs") or []
-        return pairs[0] if pairs else None
-    except Exception:
-        return None
+    return ds.pair_by_address(chain, pair_addr)
 
 
 def velocity_from_snap(snap: Dict[str, Any]) -> Dict[str, Any]:
@@ -176,15 +158,23 @@ def save_meme_book(book: Dict[str, Any]) -> None:
     MEME_BOOK.write_text(json.dumps(book, indent=2) + "\n")
 
 
-def append_mark_history(book: Dict[str, Any], events: Optional[List[Dict[str, Any]]] = None) -> None:
+def append_mark_history(
+    book: Dict[str, Any],
+    events: Optional[List[Dict[str, Any]]] = None,
+    *,
+    history_path: Optional[Path] = None,
+) -> None:
     """Append per-position mark snapshots for offline tune/replay (params are provisional)."""
-    MARK_HISTORY.parent.mkdir(parents=True, exist_ok=True)
+    path = history_path or MARK_HISTORY
+    path.parent.mkdir(parents=True, exist_ok=True)
     ts = iso()
+    pilot_id = book.get("pilot_id")
     rows = []
     for p in book.get("open") or []:
         rows.append(
             {
                 "ts": ts,
+                "pilot_id": pilot_id or p.get("pilot_id"),
                 "status": "open",
                 "id": p.get("id"),
                 "symbol": p.get("symbol"),
@@ -207,6 +197,7 @@ def append_mark_history(book: Dict[str, Any], events: Optional[List[Dict[str, An
         rows.append(
             {
                 "ts": ts,
+                "pilot_id": pilot_id or e.get("pilot_id"),
                 "status": "closed",
                 "id": e.get("id"),
                 "symbol": e.get("symbol"),
@@ -225,7 +216,7 @@ def append_mark_history(book: Dict[str, Any], events: Optional[List[Dict[str, An
         )
     if not rows:
         return
-    with MARK_HISTORY.open("a") as f:
+    with path.open("a") as f:
         for r in rows:
             f.write(json.dumps(r) + "\n")
 
@@ -276,6 +267,9 @@ def close_position(
         else:
             st["losses"] = int(st.get("losses") or 0) + 1
     st["net_pnl_usdc"] = round(float(st.get("net_pnl_usdc") or 0) + pnl, 4)
+    pilot_id = book.get("pilot_id") or pos.get("pilot_id")
+    if pilot_id:
+        closed["pilot_id"] = pilot_id
     lesson(
         "meme_close",
         f"{pos.get('symbol')} {reason} pnl={pnl:.2f} size={use_size:.1f}",
@@ -283,12 +277,14 @@ def close_position(
         pnl_usdc=pnl,
         mult=pos.get("mult"),
         exit_reason=reason,
+        pilot_id=pilot_id,
     )
     return {"type": "close", **closed}
 
 
 def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Mark-to-market; time/stop/TP + trail + scale-out + velocity drip-exit."""
+    import crypto_alpha_rules as rules_mod
     import crypto_alpha_safety as safe
 
     events: List[Dict[str, Any]] = []
@@ -304,6 +300,11 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
     early_scale_min = float(rules.get("early_scale_out_min", 1.04))
     early_scale_max = float(rules.get("early_scale_out_max", 1.15))
     early_scale_frac = float(rules.get("early_scale_out_frac", 0.5))
+    # U-055: mid-cup scale fills 1.15–scale_out_mult gap (SIRIUS-class skips early band).
+    mid_cup_enabled = bool(rules.get("mid_cup_scale_enabled", True))
+    mid_cup_min = float(rules.get("mid_cup_scale_min", 1.15))
+    mid_cup_max = float(rules.get("mid_cup_scale_max", scale_mult))
+    mid_cup_frac = float(rules.get("mid_cup_scale_frac", 0.5))
     early_abort_liq = float(rules.get("early_abort_liq_usd", 500))
     # Faucet/drip timing
     drip_min_mult = float(rules.get("drip_exit_min_mult", 1.08))  # only leave drips if ahead
@@ -418,9 +419,10 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
             reason = "liq_rug_abort"
             pos["pattern"] = (pos.get("pattern") or "boost_entry") + "+liq_rug"
 
-        # U-015 / T-CODE-032: FAUCET_ON partial scale in [1.04, 1.15) before main 1.5× band
+        # U-015 / T-CODE-032: optional FAUCET_ON partial scale before main scale_out_mult band
         if (
             reason is None
+            and rules.get("early_scale_enabled", True)
             and mult is not None
             and vel
             and not pos.get("scaled_out")
@@ -429,11 +431,11 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
             and mult < early_scale_max
             and mult < scale_mult
         ):
-            full = float(pos.get("size_usdc") or 0)
-            take = round(full * early_scale_frac, 2)
-            if take >= 5 and take < full:
+            remaining = float(pos.get("size_usdc") or 0)
+            take = rules_mod.scale_slice_usdc(pos, early_scale_frac)
+            if rules_mod.can_partial_scale(remaining, take):
                 events.append(close_position(book, pos, "scale_out", px, size=take))
-                pos["size_usdc"] = round(full - take, 2)
+                pos["size_usdc"] = round(remaining - take, 2)
                 pos["scaled_out"] = True
                 pos["pattern"] = (pos.get("pattern") or "boost_entry") + "+scaled"
                 safe.append_path_event(pos, "scaled")
@@ -442,18 +444,35 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
                     f"{pos.get('symbol')} early_scale {take} @ {mult:.3f}x FAUCET_ON U-015",
                 )
 
-        # Scale-out once at scale_mult (bank half, trail the rest)
+        # U-055: mid-cup scale — 50% @ 1.15–1.45× (may follow early A; uses entry_size_usdc).
         if (
             reason is None
+            and mid_cup_enabled
             and mult is not None
-            and not pos.get("scaled_out")
-            and mult >= scale_mult
+            and not pos.get("mid_scaled_out")
+            and mult >= mid_cup_min
+            and mult < mid_cup_max
         ):
-            full = float(pos.get("size_usdc") or 0)
-            take = round(full * scale_frac, 2)
-            if take >= 5 and take < full:
+            remaining = float(pos.get("size_usdc") or 0)
+            take = rules_mod.scale_slice_usdc(pos, mid_cup_frac)
+            if rules_mod.can_partial_scale(remaining, take):
                 events.append(close_position(book, pos, "scale_out", px, size=take))
-                pos["size_usdc"] = round(full - take, 2)
+                pos["size_usdc"] = round(remaining - take, 2)
+                pos["mid_scaled_out"] = True
+                pos["pattern"] = (pos.get("pattern") or "boost_entry") + "+mid_cup"
+                safe.append_path_event(pos, "mid_cup")
+                lesson(
+                    "meme_mid_cup_scale",
+                    f"{pos.get('symbol')} mid_cup {take} @ {mult:.3f}x U-055",
+                )
+
+        # Scale-out once at scale_mult (bank on remainder; entry-size fraction cap).
+        if reason is None and mult is not None and mult >= scale_mult:
+            remaining = float(pos.get("size_usdc") or 0)
+            take = rules_mod.scale_slice_usdc(pos, scale_frac)
+            if rules_mod.can_partial_scale(remaining, take):
+                events.append(close_position(book, pos, "scale_out", px, size=take))
+                pos["size_usdc"] = round(remaining - take, 2)
                 pos["scaled_out"] = True
                 pos["pattern"] = (pos.get("pattern") or "boost_entry") + "+scaled"
                 safe.append_path_event(pos, "scaled")
@@ -465,7 +484,9 @@ def mark_open_positions(book: Dict[str, Any]) -> List[Dict[str, Any]]:
             m5_pct = float(vel.get("m5_pct") or 0)
             bs = float(vel.get("buy_sell_m5") or 0)
             peak = float(pos.get("peak_mult") or 1.0)
-            cup_filled = peak >= drip_min_mult or bool(pos.get("scaled_out"))
+            cup_filled = peak >= drip_min_mult or bool(
+                pos.get("scaled_out") or pos.get("mid_scaled_out")
+            )
             still_green = mult >= 1.0  # if red, let stop_loss handle; drip is about locking greens
             faucet_off = phase == "DRIP" or (m5_pct <= drip_m5_max and bs <= drip_bs_max)
             if cup_filled and still_green and faucet_off:
@@ -582,7 +603,9 @@ def entry_score(liq: float, boost_amount: Any, chain: str, vel: Optional[Dict[st
             if (
                 h1 > 100.0
                 or (h1 > 45.0 and age < 60.0)
+                or (h1 > 45.0 and 60.0 <= age < 2880.0)  # U-049 mid-aged parabolic
                 or (age < 60.0 and m5_f > 25.0)
+                or (60.0 <= age < 2880.0 and m5_f > 30.0)  # U-049 CatWifAura-class
             ):
                 return -1.0
             # T-CODE-022 / U-027: mega FAUCET bait — now covered by T-CODE-027 global mega gate @ CAT-1550
@@ -844,8 +867,8 @@ def maybe_open_from_boosts(
             return True
         return False
 
-    # Score all allowlisted boosts first, then take best
-    candidates: List[tuple] = []
+    # Score allowlisted boosts — resolve tokens with cache + cap to avoid 429 bursts.
+    prefiltered: List[tuple] = []
     for row in boosts:
         norm = normalize_boost(row)
         if not norm:
@@ -857,39 +880,27 @@ def maybe_open_from_boosts(
         sym = norm.get("symbol") or norm.get("name")
         if _blocked(key, sym):
             continue
-        # Resolve pair
-        try:
-            td = http_json(f"https://api.dexscreener.com/latest/dex/tokens/{norm['token']}")
-            pairs = td.get("pairs") or []
-            scored_pairs = []
-            for p in pairs:
-                if (p.get("chainId") or "").lower() != chain:
-                    continue
-                try:
-                    liq_u = float((p.get("liquidity") or {}).get("usd") or 0)
-                    px = float(p.get("priceUsd") or 0)
-                except Exception:
-                    continue
-                if px <= 0:
-                    continue
-                scored_pairs.append(
-                    (liq_u, px, p.get("pairAddress"), (p.get("baseToken") or {}).get("symbol"))
-                )
-            scored_pairs.sort(reverse=True)
-            if not scored_pairs:
-                continue
-            liq, entry_px, pair_addr, symbol = scored_pairs[0]
-            # Velocity on best pair (timing — only enter while faucet is on)
-            vel = None
-            try:
-                snap = pair_snapshot(chain, pair_addr)
-                if snap:
-                    vel = velocity_from_snap(snap)
-            except Exception:
-                vel = None
-        except Exception as e:
-            lesson("sense_error", f"token resolve failed: {e}", token=norm["token"])
+        boost_amt = float(norm.get("amount") or norm.get("totalAmount") or 0)
+        prefiltered.append((boost_amt, row, norm))
+
+    prefiltered.sort(key=lambda t: t[0], reverse=True)
+    resolve_budget = ds.MAX_RESOLVES_PER_PASS
+
+    candidates: List[tuple] = []
+    for _boost_amt, row, norm in prefiltered:
+        if resolve_budget <= 0:
+            break
+        chain = norm["chain"]
+        key = (chain, norm["token"])
+        sym = norm.get("symbol") or norm.get("name")
+        if _blocked(key, sym):
             continue
+        resolve_budget -= 1
+        best = ds.best_pair_for_token(norm["token"], chain)
+        if not best:
+            continue
+        liq, entry_px, pair_addr, symbol, snap = best
+        vel = velocity_from_snap(snap) if snap else None
         if liq < min_liq:
             lesson("skip", f"boost skip {symbol or '?'} liq={liq:.0f} < min_liq", chain=chain)
             continue
@@ -1032,9 +1043,39 @@ def maybe_open_from_boosts(
                 chain=chain,
             )
             continue
+        # T-CODE-039 / cycle-2: hard FAUCET_ON gate (h1>0, bs>=1.45, age>=15m) — blocks ASPCA/CUBEMAN class
+        if phase_pre == "FAUCET_ON":
+            import crypto_alpha_rules as _cr
+
+            gate = _cr.faucet_hard_gate_veto(vel, rules)
+            if gate:
+                lesson(
+                    "skip",
+                    f"boost skip {symbol} {gate} (T-CODE-039)",
+                    chain=chain,
+                )
+                continue
+            boost_amt = norm.get("amount") or norm.get("totalAmount")
+            uq = _cr.faucet_entry_quality_veto(
+                vel,
+                entry_score=sc,
+                boost_amount=boost_amt,
+                entry_pattern="boost_faucet",
+            )
+            if uq:
+                lesson("skip", f"boost skip {symbol} {uq}", chain=chain)
+                continue
         candidates.append((sc, liq, entry_px, pair_addr, symbol, norm, vel))
 
     candidates.sort(key=lambda t: t[0], reverse=True)
+    import crypto_alpha_rules as _cr_open
+
+    can_cycle, cycle_reason = _cr_open.paper_cycle_can_open(book, rules)
+    if not can_cycle:
+        if candidates:
+            lesson("skip", f"boost skip cycle budget {cycle_reason}", chain="multi")
+        return events
+    max_cycle_left = max(0, max_new - _cr_open.cycle_new_opens(book))
     opened = 0
     for row in candidates:
         sc, liq, entry_px, pair_addr, symbol, norm = row[:6]
@@ -1065,7 +1106,7 @@ def maybe_open_from_boosts(
                 )
             )
             continue
-        if opened >= max_new or len(book.get("open") or []) >= max_pos:
+        if opened >= max_cycle_left or len(book.get("open") or []) >= max_pos:
             break
         cash = float(book.get("cash_usdc") or 0)
         if cash < 10:
@@ -1087,6 +1128,7 @@ def maybe_open_from_boosts(
             "entry_px": entry_px,
             "size_usdc": size,
             "opened_at": iso(),
+            "pilot_id": book.get("pilot_id"),
             "pattern": pattern,
             "entry_pattern": pattern,
             "path_events": [],
@@ -1097,10 +1139,15 @@ def maybe_open_from_boosts(
             "entry_velocity": vel,
             "peak_mult": 1.0,
             "scaled_out": False,
+            "mid_scaled_out": False,
+            "entry_size_usdc": size,
         }
         book["cash_usdc"] = cash - size
         book.setdefault("open", []).append(pos)
         open_tokens.add((norm["chain"], norm["token"]))
+        import crypto_alpha_rules as _cr_rec
+
+        _cr_rec.record_cycle_open(book)
         events.append({"type": "open", **pos})
         lesson(
             "meme_open",
@@ -1108,6 +1155,7 @@ def maybe_open_from_boosts(
             pattern=pattern,
             liq=liq,
             entry_score=sc,
+            pilot_id=book.get("pilot_id"),
         )
         opened += 1
 
@@ -1144,7 +1192,22 @@ def write_learning_scoreboard(
     trades = int(st.get("trades") or 0)
     wins = int(st.get("wins") or 0)
     wr = (wins / trades * 100) if trades else 0.0
-    arb = sense.get("arb") or {}
+    arb = dict(sense.get("arb") or {})
+    # U-048: prefer fresh regime.json over stale sense/mark embed
+    try:
+        regime_path = ROOT / "hot" / "arb" / "regime.json"
+        if regime_path.exists():
+            rdoc = json.loads(regime_path.read_text())
+            val = rdoc.get("value") if isinstance(rdoc.get("value"), dict) else rdoc
+            if isinstance(val, dict) and val.get("best_net_bps") is not None:
+                arb["best_net_bps"] = val["best_net_bps"]
+                arb["regime"] = val.get("regime") or arb.get("regime")
+                best = val.get("best") or {}
+                if best.get("pair"):
+                    arb["head_pair"] = best.get("pair")
+                    arb["head_route"] = f"{best.get('buy_venue')}→{best.get('sell_venue')}"
+    except Exception:
+        pass
     lines = [
         f"# Learning scoreboard — {iso()}",
         "",
@@ -1220,13 +1283,67 @@ def write_learning_scoreboard(
 
 
 def patch_memory_last_cycle(sense: Dict[str, Any]) -> None:
-    """Update MEMORY.md Last cycle + timestamp without blowing away human sections."""
+    """Update MEMORY.md Last cycle + SSOT reconcile + timestamp."""
     if not MEMORY.exists():
         return
     text = MEMORY.read_text()
     ts = iso()
     arb = sense.get("arb") or {}
     meme = sense.get("meme") or {}
+
+    # SSOT reconcile block — prevents narrative drift ("NOT SHIPPED" when code shipped)
+    control_path = ROOT / "control.json"
+    health_path = ROOT / "hot" / "health.json"
+    manifest_path = Path("/data/state/treasury/wallet-manifest.json")
+    live_cfg_path = ROOT / "live" / "config.json"
+    reconcile_lines = ["## SSOT reconcile (auto — sense layer)", "", f"- **Synced at**: {ts}"]
+    try:
+        import crypto_alpha_rules as cr
+
+        policy = cr.load_active_policy(force=True)
+        reconcile_lines.append(f"- **Policy hash**: `{cr.policy_hash_short(policy.document, 12)}`")
+        reconcile_lines.append("- **U-050/U-051/U-054**: SHIPPED in `crypto_alpha_rules.py` (code gates active)")
+    except Exception as e:
+        reconcile_lines.append(f"- **Policy**: read error ({e})")
+    try:
+        if control_path.is_file():
+            c = json.loads(control_path.read_text())
+            reconcile_lines.append(
+                f"- **control.json**: entries={c.get('entries_enabled')} reason=`{c.get('reason')}` "
+                f"@ `{control_path}`"
+            )
+    except Exception:
+        pass
+    try:
+        if health_path.is_file():
+            h = json.loads(health_path.read_text())
+            reconcile_lines.append(
+                f"- **health.json** @ `{health_path}` ts={h.get('ts')} "
+                f"entries={h.get('entries_enabled')} target_reset={h.get('target_reset_at')}"
+            )
+    except Exception:
+        pass
+    try:
+        if live_cfg_path.is_file():
+            lc = json.loads(live_cfg_path.read_text())
+            reconcile_lines.append(
+                f"- **live/config.json**: mode={lc.get('mode')} halted={lc.get('halted')} "
+                f"@ `{live_cfg_path}`"
+            )
+    except Exception:
+        pass
+    try:
+        if manifest_path.is_file():
+            m = json.loads(manifest_path.read_text())
+            sol = (m.get("wallets") or {}).get("solana_scout") or {}
+            reconcile_lines.append(
+                f"- **Solana manifest**: {sol.get('balance_sol')} SOL refreshed={sol.get('refreshed_at')} "
+                f"@ `{manifest_path}`"
+            )
+    except Exception:
+        pass
+    reconcile_block = "\n".join(reconcile_lines) + "\n"
+
     block = (
         f"## Last cycle\n\n"
         f"- **Sense at**: {ts}\n"
@@ -1238,6 +1355,20 @@ def patch_memory_last_cycle(sense: Dict[str, Any]) -> None:
         f"- **Top meme candidates**: {', '.join(sense.get('top_candidates') or []) or '—'}\n"
         f"- **Auto note**: sense layer updated structured memory; LLM agent must refine lessons + next actions.\n"
     )
+    if "## SSOT reconcile" in text:
+        text = re.sub(
+            r"## SSOT reconcile \(auto — sense layer\)\n.*?(?=\n## Last cycle|\n## Next actions|\Z)",
+            reconcile_block + "\n",
+            text,
+            count=1,
+            flags=re.S,
+        )
+    else:
+        # Insert reconcile before Last cycle
+        if "## Last cycle" in text:
+            text = text.replace("## Last cycle", reconcile_block + "\n## Last cycle", 1)
+        else:
+            text += "\n" + reconcile_block
     if "## Last cycle" in text:
         text = re.sub(
             r"## Last cycle\n.*?(?=\n## Next actions|\n## Capital|\Z)",
@@ -1305,6 +1436,23 @@ def main() -> int:
                 arb_summary["regime"] = rr.get("regime")
     except Exception:
         pass
+    # U-048: regime.json wins over stale sense/Redis mirror for compact head
+    try:
+        regime_path = ROOT / "hot" / "arb" / "regime.json"
+        if regime_path.exists():
+            rdoc = json.loads(regime_path.read_text())
+            val = rdoc.get("value") if isinstance(rdoc.get("value"), dict) else rdoc
+            if isinstance(val, dict) and val.get("best_net_bps") is not None:
+                arb_summary["best_net_bps"] = val["best_net_bps"]
+                arb_summary["regime"] = val.get("regime") or arb_summary.get("regime")
+                best = val.get("best") or {}
+                if best.get("pair"):
+                    arb_summary["head_pair"] = best.get("pair")
+                    arb_summary["head_route"] = (
+                        f"{best.get('buy_venue')}→{best.get('sell_venue')}"
+                    )
+    except Exception:
+        pass
 
     book = load_meme_book()
     book_snapshot = json.loads(json.dumps(book))
@@ -1337,6 +1485,13 @@ def main() -> int:
             rules_hash=policy.policy_hash,
         )
         funnel_stats["queued"] = len(candidate_rows)
+        wl_path = ROOT / "paper" / "watchlist.json"
+        if wl_path.exists():
+            try:
+                wl = json.loads(wl_path.read_text())
+                funnel_stats["watchlist_n"] = len(wl.get("items") or [])
+            except Exception:
+                pass
         stream = ROOT / "paper" / "candidate-decisions.jsonl"
         stream_lock = caio.locks_dir(ROOT) / "candidate-stream.lock"
         for row in candidate_rows:

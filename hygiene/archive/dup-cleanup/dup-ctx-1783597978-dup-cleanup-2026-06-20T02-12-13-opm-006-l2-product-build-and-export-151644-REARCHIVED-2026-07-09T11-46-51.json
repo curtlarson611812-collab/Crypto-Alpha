@@ -1,0 +1,21 @@
+{
+  "id": "2026-06-20T02-12-13-opm-006-l2-product-build-and-export-151644",
+  "timestamp": "2026-06-20T02:12:13.151648+00:00",
+  "source": "server-organizer",
+  "priority": "high",
+  "action": "opm-006-l2-product-build-and-export",
+  "target": "Operator Agent / local daily driver laptop",
+  "details": "OPM-006-L2-PRODUCT-BUILD-AND-EXPORT (P0 \u2014 supersedes screenshot timing)\n\nPrerequisite for pending 511307 (scout screenshots). v1.0 zip is BUILD SPEC only.\n\nRUNG 1 BUILD:\n- Workspace: MoneyTree OPM Scout 20260620\n- Guides: /data/state/knowledge/opm-006/setup-guides/ + templates/*.md from v1.0 zip\n- Build 8 templates + Sales OS (SUB-008) \u2014 flight recorded, ~14min/template\n- Fill: $12 MRR (or SSOT metric), 3 clients 78%, $3.75 aff, linked DBs\n\nRUNG 2 PRODUCTIZE:\n- Share \u2192 duplicate as template on hub (+ optional per-template)\n- Write opm006-product-manifest.json with duplicate URLs\n- Upload to /data/state/artifacts/opm006-product-manifest.json\n\nRUNG 3 MARKET (after 1-2):\n- Then execute blocked pending 511307 \u2192 l2-20260620-scout/\n- CapCut 778867 kit; SUB-014 + SUB-028\n\nCharter: /data/moneytree-src/agents/operator-agent/OPM-006-L2-PRODUCT-BUILD-AND-EXPORT.md\nBlocked response already filed for 511307 \u2014 do not archive 511307 until rung 3 success.",
+  "deadline": null,
+  "context": "User: finish local Operator first; BUILD before MARKET; delay OK",
+  "requires_response": true,
+  "response_format": "structured-report",
+  "routing": {
+    "route": "LAPTOP",
+    "confidence": 0.79,
+    "idea": "IDEA-023",
+    "reasons": [
+      "3 laptop signal(s): capcut, daily driver, target:operator/local"
+    ]
+  }
+}

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSH Keypair L2 Deployment: Closing the Real Bidirectional Loop — IdeaSpawn Blog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; } .prose { max-width: 68ch; } .prose p { margin-bottom: 1.25em; line-height: 1.7; } .prose h2 { font-size: 1.5rem; margin-top: 2em; margin-bottom: 0.75em; font-weight: 600; } .cite { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #71717a; }</style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <nav class="border-b border-white/10 bg-zinc-950/80 backdrop-blur fixed w-full z-50">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center text-sm">
+            <a href="/blog/" class="flex items-center gap-x-2 hover:text-white/80"><span>←</span> <span>Blog</span></a>
+        </div>
+    </nav>
+    <article class="max-w-4xl mx-auto px-6 pt-20 pb-24 prose text-white/90">
+        <div class="text-emerald-400 text-xs tracking-[2px] mb-2">CHANNEL • KEY MANAGEMENT • 2026-06-01</div>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tighter text-white mb-4">SSH Keypair L2 Deployment: Closing the Real Bidirectional Loop with the Restricted Handler</h1>
+        <div class="flex items-center gap-x-4 text-sm text-white/50 mb-8"><div>2026-06-01</div><div>6 min read</div></div>
+
+        <p>The June 1 upload-artifact and CapCut tests exposed the last practical gap: the private key for <code>moneytree_ssh_agent</code> was not yet on the daily driver, so some flows still used direct-FS proxy equivalents inside the autonomous session.</p>
+
+        <h2>Current Status from the Tests</h2>
+        <p>The responses clearly document the remaining L2 steps:</p>
+        <ul class="list-disc pl-6 space-y-1 text-white/80 my-6">
+            <li>Generate the real keypair</li>
+            <li>Install the public key on the server <code>authorized_keys</code> with the exact forced-command wrapper</li>
+            <li>scp the private key securely to the laptop <code>~/.ssh/</code></li>
+            <li>Run 5-10 full roundtrips (fetch → real grim/ydotool obs → CapCut polish → upload-artifact of mp4 + flight)</li>
+        </ul>
+
+        <p>Once this keypair L2 deployment is complete, the Operator harness will have true end-to-end high-fidelity bidirectional capability under the single restricted, auditable key model — no more proxy shortcuts.</p>
+
+        <div class="cite p-4 bg-black/40 rounded-xl mt-8 text-xs">Response 2026-06-01T06-54-19-real-laptop-ssh-test-upload-artifact-475406.json (key_status + next_recs) • Handler forced-command config • DR-073 + TODO-014 L2 context</div>
+    </article>
+</body>
+</html>

@@ -326,14 +326,15 @@ def runtime_h(started_at: str) -> float:
 
 def reset_due(paper_cycle: Dict[str, Any]) -> bool:
     """True when owner 48h boundary reached (independent of arb proven gate)."""
-    target = paper_cycle.get("target_reset_at") or paper_cycle.get("target_reset_utc")
-    if not target:
-        manifest = Path("/data/state/knowledge/crypto-alpha/paper/cycle-manifest.json")
-        if manifest.exists():
-            try:
-                target = json.loads(manifest.read_text()).get("target_reset_at")
-            except Exception:
-                target = None
+    manifest_path = Path("/data/state/knowledge/crypto-alpha/paper/cycle-manifest.json")
+    manifest_target = None
+    if manifest_path.exists():
+        try:
+            manifest_target = json.loads(manifest_path.read_text()).get("target_reset_at")
+        except Exception:
+            manifest_target = None
+    # U-052: manifest wins over stale arb config target_reset_utc.
+    target = manifest_target or paper_cycle.get("target_reset_at") or paper_cycle.get("target_reset_utc")
     if not target:
         return False
     try:

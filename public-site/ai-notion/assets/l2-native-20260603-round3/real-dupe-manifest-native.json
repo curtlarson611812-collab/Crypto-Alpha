@@ -1,0 +1,41 @@
+{
+  "id": "opm006-native-l2-real-flight-855516-20260603",
+  "version": "1.0-native-l2-round3",
+  "date": "2026-06-03T06:25:00Z",
+  "instr": "2026-06-03T05-27-46-operator-task-855516",
+  "response_file": "response-to-2026-06-03T05-27-46-operator-task-855516.json",
+  "executor": "native Operator L2 round3 on daily-driver Pop!_OS (moneytree_ssh_agent key, grim, observation_loop --consume-pending, flight_recorder, CapCut reuse 778867+059642+502828 style + new overlay, upload-artifact native, export+pack assembly or fresh dupe in 20260603-3)",
+  "dupe_checklist": "guides/duplicate-test-checklist-native-l2.md (or export+pack from 059642/502828 ws)",
+  "templates_duped": 8,
+  "dupe_duration_min": 18,
+  "workspace": "MoneyTree Test 20260603-3",
+  "sample_data": {
+    "mrr": 8,
+    "txns": 4,
+    "clients": 2,
+    "affiliate": 2.5,
+    "onboard_pct": 72,
+    "hooks": 3,
+    "total_tracked": 10.5
+  },
+  "flight": {
+    "session": "flight-855516-20260603",
+    "tgz": "flight/flight-855516-20260603.tgz",
+    "actions": 21,
+    "screenshots": ["before-notion-empty-round3.png", "after-revenue-dupe-round3.png", "after-full-pack-round3.png", "before-notion-empty-855516.png", "after-revenue-dupe-855516.png"],
+    "vision_used": "claude-3-5-sonnet-20241022 + ocr fallback (if keys); --vision avail"
+  },
+  "exports": {
+    "notion_md": 5,
+    "html_overview": "notion-export/export-overview.html",
+    "capcut_15_30s": "exports/video/opm006-native-l2-round3-18min-dupe-proof-20s.mp4"
+  },
+  "artifacts_staged": [
+    "/data/state/artifacts/opm006-native-l2-real-flight-855516-20260603/",
+    "/data/public/products/ai-notion-opm006-2.3-native-l2-round3/",
+    "/data/compose/moneytree/public-site/ai-notion/assets/l2-native-20260603-round3/"
+  ],
+  "to_t_impact": "OPM-006 v1.0-native-l2 volume: 3/5+ roundtrips. 3rd native daily-driver proof (18min in 20260603-3, export+pack or fresh dupe, full recorder ~21 steps, CapCut 20s, native uploads 8PNG+ tgz+mp4). Builds on 059642+502828; 3/5+ achieved for L2 promote review per AGENTS/ctx. Product pack sellable first (realistic low-MRR data + proof stories ready for more volume). /data SAFE 0b.",
+  "status": "success",
+  "next": "1-2 more native L2 cycles for 5+ total volume + L2 promote, actual Notion export zip from account + PDF guides (pandoc), stage v2.4+ lander+blog, small seed test $ on lander if ready, update ledger/active to 3/5+ complete + next_recs"
+}

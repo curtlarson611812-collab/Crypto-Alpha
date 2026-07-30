@@ -1,0 +1,453 @@
+{# Crypto Alpha live ledger body — included by ledger.html and API partial refresh #}
+
+{% macro pct_class(pct) -%}
+{%- if pct is none -%}pct-flat{%- elif pct > 0 -%}pct-up{%- elif pct < 0 -%}pct-down{%- else -%}pct-flat{%- endif -%}
+{%- endmacro %}
+
+{% macro return_chip(label, window) -%}
+<span class="return-chip" title="{{ window.note or label }}">
+  <span class="text-zinc-500">{{ label }}</span>
+  <span class="{{ pct_class(window.pct) }}">{{ window.pct_fmt }}</span>
+</span>
+{%- endmacro %}
+
+<!-- Wallets row -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 mb-4">
+    {% set sol = ledger.wallets.solana_scout %}
+    <div class="ledger-frame">
+        <div class="ledger-frame-hdr text-violet-400 flex justify-between items-center">
+            <span>{{ sol.label }}</span>
+            <span class="text-[10px] font-normal text-zinc-500">{{ sol.open_n or 0 }} open</span>
+        </div>
+        <div class="px-3 pt-3 pb-1">
+            <div class="wallet-sub">Total equity <span class="normal-case text-zinc-600">(sell everything now)</span></div>
+            <div class="wallet-hero text-violet-200">{{ sol.total_equity_fmt }} <span class="text-sm text-zinc-500">{{ sol.currency }}</span></div>
+            <div class="text-[10px] text-zinc-500 mt-1 font-sans">
+                {{ sol.equity_parts.liquid_fmt }} free
+                + {{ sol.equity_parts.token_mark_fmt }} tokens
+                = {{ sol.equity_parts.sum_fmt }}
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 px-3 pb-2">
+            <div>
+                <div class="wallet-sub">Free balance</div>
+                <div class="text-zinc-200">{{ sol.balance_fmt }} {{ sol.currency }}</div>
+            </div>
+            <div>
+                <div class="wallet-sub">In positions</div>
+                <div class="text-zinc-200">{{ sol.deployed_fmt }} <span class="text-zinc-500">cost</span></div>
+                <div class="text-[11px] text-zinc-400">{{ sol.position_value_fmt }} mark{% if sol.unrealized_fmt %} · <span class="{{ pct_class(sol.unrealized_on_deployed_pct) }}">{{ sol.unrealized_fmt }}</span>{% endif %}</div>
+                {% if sol.not_double_count.scaled_back_in_balance %}
+                <div class="text-[10px] text-zinc-600">{{ '%.3f'|format(sol.not_double_count.scaled_back_in_balance) }} from scale already in free</div>
+                {% endif %}
+            </div>
+        </div>
+        <div class="px-3 pb-2">
+            <div class="wallet-sub mb-1">Performance</div>
+            {{ return_chip('24h', sol.returns.daily) }}
+            {{ return_chip('7d', sol.returns.weekly) }}
+            {{ return_chip('All', sol.returns.all_time) }}
+        </div>
+        <div class="ledger-kv ledger-k border-t border-zinc-800"><div class="k">realized PnL</div><div class="v {{ pct_class(sol.realized_pnl) }}">{{ sol.realized_pnl_fmt or '—' }} SOL</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">pubkey</div><div class="v text-[10px]">{{ sol.address or '—' }}</div></div>
+    </div>
+
+    {% set base = ledger.wallets.base_scout %}
+    <div class="ledger-frame">
+        <div class="ledger-frame-hdr text-emerald-400 flex justify-between items-center">
+            <span>{{ base.label }}</span>
+            <span class="text-[10px] font-normal text-zinc-500">{{ base.open_n or 0 }} open</span>
+        </div>
+        <div class="px-3 pt-3 pb-1">
+            <div class="wallet-sub">Total equity</div>
+            <div class="wallet-hero text-emerald-200">{{ base.total_equity_fmt }} <span class="text-sm text-zinc-500">{{ base.currency }}</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 px-3 pb-2">
+            <div>
+                <div class="wallet-sub">Free balance</div>
+                <div class="text-zinc-200">{{ base.balance_fmt }} {{ base.currency }}</div>
+            </div>
+            <div>
+                <div class="wallet-sub">In positions</div>
+                <div class="text-zinc-200">{{ base.deployed_fmt or '0' }} <span class="text-zinc-500">cost</span></div>
+                <div class="text-[11px] text-zinc-400">{{ base.position_value_fmt or '0' }} mark</div>
+            </div>
+        </div>
+        <div class="px-3 pb-2">
+            <div class="wallet-sub mb-1">Performance</div>
+            {{ return_chip('24h', base.returns.daily) }}
+            {{ return_chip('7d', base.returns.weekly) }}
+            {{ return_chip('All', base.returns.all_time) }}
+        </div>
+        <div class="ledger-kv ledger-k border-t border-zinc-800"><div class="k">address</div><div class="v text-[10px]">{{ base.address or '—' }}</div></div>
+    </div>
+
+    {% set pap = ledger.wallets.paper %}
+    <div class="ledger-frame">
+        <div class="ledger-frame-hdr text-sky-400 flex justify-between items-center">
+            <span>{{ pap.label }}</span>
+            <span class="text-[10px] font-normal text-zinc-500">{{ pap.open_n or 0 }} open</span>
+        </div>
+        <div class="px-3 pt-3 pb-1">
+            <div class="wallet-sub">Total equity</div>
+            <div class="wallet-hero text-sky-200">{{ pap.total_equity_fmt }} <span class="text-sm text-zinc-500">{{ pap.currency }}</span></div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 px-3 pb-2">
+            <div>
+                <div class="wallet-sub">Cash</div>
+                <div class="text-zinc-200">{{ pap.balance_fmt }} {{ pap.currency }}</div>
+            </div>
+            <div>
+                <div class="wallet-sub">In positions</div>
+                <div class="text-zinc-200">{{ pap.deployed_fmt }} <span class="text-zinc-500">cost</span></div>
+                <div class="text-[11px] text-zinc-400">{{ pap.position_value_fmt }} mark</div>
+            </div>
+        </div>
+        <div class="px-3 pb-2">
+            <div class="wallet-sub mb-1">Performance</div>
+            {{ return_chip('24h', pap.returns.daily) }}
+            {{ return_chip('7d', pap.returns.weekly) }}
+            {{ return_chip('All', pap.returns.all_time) }}
+        </div>
+        <div class="ledger-kv ledger-k border-t border-zinc-800"><div class="k">closed net</div><div class="v">{{ pap.stats.net_pnl_usdc or 0 }} USDC · {{ pap.stats.wins or 0 }}W / {{ pap.stats.losses or 0 }}L</div></div>
+    </div>
+
+    <div class="ledger-frame {% if ledger.live.halted %}border-red-800{% endif %}">
+        <div class="ledger-frame-hdr {% if ledger.live.halted %}text-red-400{% else %}text-amber-400{% endif %}">Live execution</div>
+        <div class="ledger-kv ledger-k"><div class="k">mode</div><div class="v">{% if ledger.live.enabled and ledger.live.execute_swaps %}LIVE{% else %}observe{% endif %}</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">halted</div><div class="v">{% if ledger.live.halted %}YES — {{ ledger.live.halt_reason or 'halt_on_loss' }}{% else %}no{% endif %}</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">eval window</div><div class="v">{{ ledger.monitor.round_trips_completed or 0 }} / {{ ledger.monitor.target_trades or 10 }} round-trips</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">live W/L</div><div class="v">{{ ledger.monitor.wins or 0 }}W / {{ ledger.monitor.losses or 0 }}L chain · {{ ledger.monitor.eval_wins or 0 }}W eval</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">slot sizing</div><div class="v">{{ ledger.live.max_open_positions or 3 }} max @ {{ ((ledger.live.position_size_pct or 0.333) * 100)|round(1) }}%</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">experiment</div><div class="v">{{ ledger.cycle.experiment_id or '—' }}</div></div>
+    </div>
+</div>
+
+<!-- Wallet scoreboards -->
+<p class="text-[10px] text-zinc-500 mb-2 font-sans">
+    Paper scoreboard · cycle {{ (ledger.cycle_scope or {}).cycle or (ledger.cycle or {}).current_cycle or '?' }}
+    {% set _scope = ledger.cycle_scope or {} %}
+    {% if _scope.started_at %} · since {{ _scope.started_at }}{% endif %}
+    {% set _pilot = ledger.live_pilot_scope or {} %}
+    {% if _pilot.started_at %}
+    · Solana/Base scout · live pilot since {{ _pilot.started_at }}
+    {% endif %}
+</p>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-3 mb-6">
+    {% for sb in ledger.scoreboards %}
+    <div class="ledger-frame">
+        <div class="ledger-frame-hdr flex flex-wrap items-baseline justify-between gap-2">
+            <span>{{ sb.label }}</span>
+            <span class="text-[10px] font-normal text-zinc-500">
+                {% if sb.is_chain_board %}
+                Σ Δ {{ sb.pnl_sum|default(0)|float >= 0 and '+' or '' }}{{ sb.pnl_sum|default(0) }} {{ sb.currency }} round-trip
+                {% if sb.monitor_net_sol is defined %} · monitor leg {{ sb.monitor_net_sol|float >= 0 and '+' or '' }}{{ sb.monitor_net_sol }} {{ sb.currency }}{% endif %} ·
+                {% elif sb.currency == 'USDC' %}
+                net {{ sb.pnl_sum|default(0)|float >= 0 and '+' or '' }}{{ sb.pnl_sum|default(0) }} {{ sb.currency }} ·
+                {% endif %}
+                {{ sb.wins|default(0) }}W / {{ sb.losses|default(0) }}L
+                {% if sb.eval_wins is defined %} · eval {{ sb.eval_wins }}W{% if sb.eval_losses %} / {{ sb.eval_losses }}L{% endif %}{% endif %}
+            </span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-[11px]">
+                <thead class="text-zinc-500 border-b border-zinc-800">
+                    <tr>
+                        <th class="py-1 px-2">sym</th>
+                        <th class="py-1 px-1">st</th>
+                        <th class="py-1 px-1">W/L</th>
+                        {% if sb.is_chain_board or sb.currency == 'USDC' %}
+                        <th class="py-1 px-1 text-right">size</th>
+                        <th class="py-1 px-1 text-right">Δ</th>
+                        {% endif %}
+                        <th class="py-1 px-1 text-right">%</th>
+                        <th class="py-1 px-2">note</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in sb.rows %}
+                    <tr class="border-b border-zinc-900 hover:bg-zinc-900/50">
+                        <td class="py-1 px-2 font-medium">{{ row.symbol }}</td>
+                        <td class="py-1 px-1 text-zinc-500">{{ row.status }}</td>
+                        <td class="py-1 px-1 {% if row.result == 'W' %}badge-win{% elif row.result == 'L' %}badge-loss{% else %}text-zinc-500{% endif %}">{{ row.result }}</td>
+                        {% if sb.is_chain_board or sb.currency == 'USDC' %}
+                        <td class="py-1 px-1 text-right text-zinc-400">{{ row.size_fmt }}</td>
+                        <td class="py-1 px-1 text-right {% if row.pnl_abs and row.pnl_abs > 0 %}pct-up{% elif row.pnl_abs and row.pnl_abs < 0 %}pct-down{% endif %}">{{ row.pnl_fmt }}</td>
+                        {% endif %}
+                        <td class="py-1 px-1 text-right {% if row.pct and row.pct > 0 %}pct-up{% elif row.pct and row.pct < 0 %}pct-down{% endif %}">{{ row.pct_fmt }}</td>
+                        <td class="py-1 px-2 text-zinc-500 truncate max-w-[8rem]" title="{{ row.extra }}">{{ row.extra }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% set pp = ledger.parallel_pilots or {} %}
+{% if pp.enabled %}
+<div class="ledger-frame mb-6">
+    <div class="ledger-frame-hdr text-violet-300 flex flex-wrap items-baseline justify-between gap-2">
+        <span>Parallel paper pilots · {{ pp.experiment_id or 'EXP-PILOT-PARALLEL-001' }}</span>
+        <span class="text-[10px] font-normal text-zinc-500">
+            {{ pp.pilots_n or 0 }} books @ ${{ pp.paper_equity_usdc or 500 }} each
+            {% if pp.started_at %} · since {{ pp.started_at }}{% endif %}
+            · live mirrors <span class="text-amber-300">A</span> only
+        </span>
+    </div>
+    <p class="text-[10px] text-zinc-500 px-3 py-2 border-b border-zinc-800 font-sans">
+        Shared exits (drip / scale / trail). Entry gates vary per pilot — compare net PnL and cycle opens over ~1 week.
+        {% if pp.leader_pilot_id %} · Leader so far: <span class="text-emerald-400">Pilot {{ pp.leader_pilot_id }}</span>{% endif %}
+    </p>
+    <div class="overflow-x-auto">
+        <table class="w-full text-left text-[11px]">
+            <thead class="text-zinc-500 border-b border-zinc-800">
+                <tr>
+                    <th class="py-1.5 px-2">ID</th>
+                    <th class="py-1.5 px-2">Pilot</th>
+                    <th class="py-1.5 px-2 hidden lg:table-cell">Role</th>
+                    <th class="py-1.5 px-2">Key diff</th>
+                    <th class="py-1.5 px-1 text-right">Open</th>
+                    <th class="py-1.5 px-1 text-right">Equity</th>
+                    <th class="py-1.5 px-1 text-right">Net PnL</th>
+                    <th class="py-1.5 px-1 text-center">W/L</th>
+                    <th class="py-1.5 px-1 text-right">Cycle opens</th>
+                    <th class="py-1.5 px-2 hidden xl:table-cell">Gates</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pp.pilots %}
+                {% if p.missing %}
+                <tr class="border-b border-zinc-900 text-zinc-600">
+                    <td class="py-1 px-2">{{ p.pilot_id }}</td>
+                    <td class="py-1 px-2" colspan="9">book missing — run <code class="text-zinc-400">crypto_alpha_pilots.py init</code></td>
+                </tr>
+                {% else %}
+                <tr class="border-b border-zinc-900 hover:bg-zinc-900/40 {% if p.live_mirror %}bg-amber-950/20{% endif %}">
+                    <td class="py-1 px-2 font-semibold {% if p.live_mirror %}text-amber-300{% else %}text-violet-300{% endif %}">
+                        {{ p.pilot_id }}{% if p.live_mirror %}<span class="text-[9px] text-amber-500/80 block font-normal">LIVE</span>{% endif %}
+                    </td>
+                    <td class="py-1 px-2 font-medium">{{ p.label }}</td>
+                    <td class="py-1 px-2 text-zinc-500 hidden lg:table-cell">{{ p.role }}</td>
+                    <td class="py-1 px-2 text-zinc-400">{{ p.key_diff }}</td>
+                    <td class="py-1 px-1 text-right">{{ p.open or 0 }}</td>
+                    <td class="py-1 px-1 text-right">${{ p.equity_fmt }}</td>
+                    <td class="py-1 px-1 text-right {{ pct_class(p.net_pnl) }}">${{ p.net_pnl_fmt }}</td>
+                    <td class="py-1 px-1 text-center">{{ p.wins or 0 }}W / {{ p.losses or 0 }}L</td>
+                    <td class="py-1 px-1 text-right">{{ p.cycle_new_opens or 0 }}/{{ p.max_new_per_cycle or 5 }}</td>
+                    <td class="py-1 px-2 text-zinc-500 hidden xl:table-cell">{{ p.gates }}</td>
+                </tr>
+                {% if p.recent_closed %}
+                <tr class="border-b border-zinc-900/80 bg-zinc-950/60">
+                    <td></td>
+                    <td colspan="9" class="py-1 px-2 text-[10px] text-zinc-500">
+                        recent:
+                        {% for c in p.recent_closed %}
+                        <span class="inline-block mr-3">
+                            {{ c.symbol }}
+                            <span class="text-zinc-600">{{ c.pattern }}</span>
+                            <span class="{{ pct_class(c.pnl_usdc) }}">${{ c.pnl_fmt }}</span>
+                            <span class="text-zinc-700">{{ c.exit_reason }}</span>
+                        </span>
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% elif pp.error %}
+<div class="ledger-frame mb-6 border-red-900/50">
+    <div class="ledger-frame-hdr text-red-400">Parallel pilots unavailable</div>
+    <div class="ledger-kv ledger-k"><div class="k">error</div><div class="v text-red-300">{{ pp.error }}</div></div>
+</div>
+{% endif %}
+
+{% set ft = ledger.funnel_telemetry or {} %}
+{% if ft.enabled %}
+<div class="ledger-frame mb-6">
+    <div class="ledger-frame-hdr text-sky-300 flex flex-wrap items-baseline justify-between gap-2">
+        <span>Entry funnel telemetry</span>
+        <span class="text-[10px] font-normal text-zinc-500">{% if ft.since %}since {{ ft.since }}{% endif %}{% if ft.telemetry_rows %} · {{ ft.telemetry_rows }} mark cycles{% endif %}</span>
+    </div>
+    {% set sl = ft.sense_live or {} %}
+    <div class="flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-zinc-500 px-3 py-2 border-b border-zinc-800 font-sans">
+        <span>sense live{% if sl.ts %} @ {{ sl.ts[:19] }}{% endif %}:</span>
+        <span>{{ sl.boosts_n or 0 }} boosts</span>
+        <span>{{ sl.candidates_queued or 0 }} queued</span>
+        <span>{{ sl.watchlist_n or 0 }} watchlist</span>
+        <span>{{ sl.book_open_n or 0 }} open</span>
+    </div>
+    {% set cand = ft.candidates or {} %}
+    <div class="ledger-kv ledger-k border-b border-zinc-800">
+        <div class="k">candidate stream</div>
+        <div class="v text-zinc-400">
+            {{ cand.total or 0 }} queued ·
+            <span class="text-emerald-400/90">{{ cand.faucet_on or 0 }} FAUCET_ON</span> ·
+            {{ cand.non_faucet or 0 }} non-FAUCET (phase veto)
+            {% if cand.faucet_symbols_fmt and cand.faucet_symbols_fmt != '—' %}
+            · names: <span class="text-zinc-300">{{ cand.faucet_symbols_fmt }}</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="overflow-x-auto px-1 pb-2">
+        <table class="w-full text-left text-[10px]">
+            <thead class="text-zinc-500 border-b border-zinc-800">
+                <tr>
+                    <th class="py-1 px-2">ID</th>
+                    <th class="py-1 px-1 text-right">WL</th>
+                    <th class="py-1 px-1 text-right">Upserts</th>
+                    <th class="py-1 px-1 text-right">Phase skip</th>
+                    <th class="py-1 px-1 text-right">Decay</th>
+                    <th class="py-1 px-1 text-right">Expired</th>
+                    <th class="py-1 px-1 text-right">Opens</th>
+                    <th class="py-1 px-2">Top decay / skip</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for fp in ft.pilots %}
+                <tr class="border-b border-zinc-900/80 hover:bg-zinc-900/30">
+                    <td class="py-1 px-2 font-medium text-violet-300/90">{{ fp.pilot_id }}</td>
+                    <td class="py-1 px-1 text-right {% if fp.watchlist_n %}text-amber-300{% endif %}">{{ fp.watchlist_n or 0 }}</td>
+                    <td class="py-1 px-1 text-right">{{ fp.ingest_upsert or 0 }}</td>
+                    <td class="py-1 px-1 text-right text-zinc-500">{{ fp.phase_skip or 0 }}</td>
+                    <td class="py-1 px-1 text-right">{{ fp.persist_decay or 0 }}</td>
+                    <td class="py-1 px-1 text-right">{{ fp.persist_expired or 0 }}</td>
+                    <td class="py-1 px-1 text-right {% if fp.opens %}text-emerald-400{% endif %}">{{ fp.opens or 0 }}</td>
+                    <td class="py-1 px-2 text-zinc-600">
+                        {% if fp.top_decay %}{{ fp.top_decay | join(' · ') }}{% else %}—{% endif %}
+                        {% if fp.top_skip %}<span class="text-zinc-700"> | </span>{{ fp.top_skip | join(' · ') }}{% endif %}
+                    </td>
+                </tr>
+                {% if fp.watchlist_items %}
+                <tr class="border-b border-zinc-900/60 bg-zinc-950/50">
+                    <td></td>
+                    <td colspan="7" class="py-1 px-2 text-zinc-500">
+                        watching:
+                        {% for w in fp.watchlist_items %}
+                        <span class="inline-block mr-3">
+                            {{ w.symbol }}
+                            <span class="text-amber-400/80">{{ w.marks }}/{{ w.required }}K</span>
+                            <span class="text-zinc-600">{{ w.phase }}</span>
+                            {% if w.fail_streak %}<span class="text-red-400/70">fail×{{ w.fail_streak }}</span>{% endif %}
+                        </span>
+                        {% endfor %}
+                    </td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if ft.note %}
+    <p class="text-[10px] text-zinc-600 px-3 pb-2 font-sans">{{ ft.note }}</p>
+    {% endif %}
+</div>
+{% elif ft.error %}
+<div class="ledger-frame mb-6 border-red-900/50">
+    <div class="ledger-frame-hdr text-red-400">Funnel telemetry unavailable</div>
+    <div class="ledger-kv ledger-k"><div class="k">error</div><div class="v text-red-300">{{ ft.error }}</div></div>
+</div>
+{% endif %}
+
+<div class="ledger-frame mb-6">
+    <div class="ledger-frame-hdr text-zinc-400">Active policy &amp; cycle</div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+        <div class="ledger-kv ledger-k"><div class="k">cycle started</div><div class="v">{{ ledger.cycle.cycle_started_at or '—' }}</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">target reset</div><div class="v">{{ ledger.cycle.target_reset_at or '—' }}</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">entry phases</div><div class="v">{{ ledger.paper.rules_summary.hard_entry_phases | join(', ') if ledger.paper.rules_summary.hard_entry_phases else '—' }}</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">drip_exit min mult</div><div class="v">{{ ledger.paper.rules_summary.drip_exit_min_mult or '—' }}</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">scale_out mult</div><div class="v">{{ ledger.paper.rules_summary.scale_out_mult or '—' }}</div></div>
+        <div class="ledger-kv ledger-k"><div class="k">stop_loss_pct</div><div class="v">{{ ledger.paper.rules_summary.stop_loss_pct or '—' }}</div></div>
+    </div>
+    {% if ledger.paper.rules_summary.entry_mandate %}
+    <div class="ledger-kv ledger-k border-t border-zinc-800"><div class="k">mandate</div><div class="v text-amber-200/90">{{ ledger.paper.rules_summary.entry_mandate }}</div></div>
+    {% endif %}
+</div>
+
+<!-- Open trades -->
+<div class="mb-8">
+    <h2 class="text-lg font-semibold mb-3 font-sans text-emerald-400">Open trades <span class="text-zinc-500 text-sm font-normal">({{ ledger.open_trades | length }} · cycle {{ (ledger.cycle_scope or {}).cycle or (ledger.cycle or {}).current_cycle or '2' }})</span></h2>
+    {% if not ledger.open_trades %}
+    <p class="text-zinc-600">No open positions in cycle scope.</p>
+    {% else %}
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {% for trade in ledger.open_trades %}
+        <details class="trade-card" open>
+            <summary class="trade-hdr cursor-pointer list-none flex flex-wrap items-center gap-2">
+                <span class="font-bold text-emerald-400">{{ trade.symbol }}</span>
+                <span class="px-2 py-0.5 rounded border text-[10px] badge-open">OPEN</span>
+                {% if trade.live_mirrored %}<span class="px-2 py-0.5 rounded border text-[10px] badge-live">LIVE</span>{% endif %}
+                <span class="text-zinc-500 ml-auto">{{ trade.opened_at }}</span>
+            </summary>
+            <div class="p-2 space-y-2">
+                {% for group in trade.groups %}
+                <div class="ledger-frame rounded-none border-0">
+                    <div class="ledger-frame-hdr text-[10px] uppercase tracking-wider text-zinc-500">{{ group.title }}</div>
+                    {% for row in group.rows %}
+                    <div class="ledger-kv ledger-k"><div class="k">{{ row.key }}</div><div class="v">{{ row.value }}</div></div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <details class="raw-dump">
+                    <summary>raw JSON (paper + live)</summary>
+                    <pre>{{ trade.raw_paper | tojson(indent=2) }}
+
+{{ trade.raw_live | tojson(indent=2) if trade.raw_live else '{}' }}</pre>
+                </details>
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Closed trades -->
+<div class="mb-8">
+    <h2 class="text-lg font-semibold mb-3 font-sans text-zinc-400">Closed trades <span class="text-zinc-600 text-sm font-normal">({{ ledger.closed_trades | length }} · cycle {{ (ledger.cycle_scope or {}).cycle or (ledger.cycle or {}).current_cycle or '2' }} · newest first)</span></h2>
+    {% if not ledger.closed_trades %}
+    <p class="text-zinc-600">No closed trades in cycle scope.</p>
+    {% else %}
+    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        {% for trade in ledger.closed_trades %}
+        <details class="trade-card">
+            <summary class="trade-hdr cursor-pointer list-none flex flex-wrap items-center gap-2">
+                <span class="font-bold">{{ trade.symbol }}</span>
+                <span class="px-2 py-0.5 rounded border text-[10px] badge-closed">CLOSED</span>
+                {% if trade.pnl_usdc is not none %}
+                <span class="text-[11px] {% if trade.pnl_usdc >= 0 %}pct-up{% else %}pct-down{% endif %}">{{ '%+.2f'|format(trade.pnl_usdc) }} USDC</span>
+                {% endif %}
+                <span class="text-zinc-500">{{ trade.exit_reason or '—' }}</span>
+                {% if trade.live_mirrored %}<span class="px-2 py-0.5 rounded border text-[10px] badge-live">LIVE</span>{% endif %}
+                <span class="text-zinc-600 ml-auto text-[10px]">{{ trade.closed_at }}</span>
+            </summary>
+            <div class="p-2 space-y-2">
+                {% for group in trade.groups %}
+                <div class="ledger-frame rounded-none border-0">
+                    <div class="ledger-frame-hdr text-[10px] uppercase tracking-wider text-zinc-500">{{ group.title }}</div>
+                    {% for row in group.rows %}
+                    <div class="ledger-kv ledger-k"><div class="k">{{ row.key }}</div><div class="v">{{ row.value }}</div></div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+                <details class="raw-dump">
+                    <summary>raw JSON (paper + live)</summary>
+                    <pre>{{ trade.raw_paper | tojson(indent=2) }}
+
+{{ trade.raw_live | tojson(indent=2) if trade.raw_live else '{}' }}</pre>
+                </details>
+            </div>
+        </details>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<p class="text-[10px] text-zinc-600 mb-8">
+    Sources: paper/meme-book.json · live/meme-book.json · live/config.json · live/monitor.json · live/trade-log.jsonl · live/wallet-snapshots.jsonl · treasury/wallet-manifest.json
+</p>

@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peptides Research Catalog | 76 Profiles</title>
+    <meta name="description" content="Research catalog of 76 peptides. Hallmarks of aging, mechanisms, stacks, evidence. Responsive premium design.">
+    <meta name="keywords" content="peptides,longevity,hallmarks of aging,GHK-Cu,MOTS-c,Epitalon,BPC-157,research catalog,molecular,mitochondrial,senescence,inflammation,stem cell,proteostasis,76 peptides">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "name": "Peptides Research Catalog",
+      "description": "Catalog of 76 research peptides with all hallmarks of aging, mechanisms and stacks shown via SVGs, orbs and flows.",
+      "brand": {"@type": "Brand", "name": "IdeaSpawn"},
+      "url": "https://ideaspawn.ai/peptides/"
+    }
+    </script>
+    <link rel="stylesheet" href="/assets/sitewide-motifs.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        :root { --em: #10b981; }
+        body { font-family: 'Inter', system_ui, sans-serif; }
+        .display { font-family: 'Space Grotesk', system_ui, sans-serif; font-weight: 600; }
+        .ad-slick { transition: transform .2s cubic-bezier(0.4,0,0.2,1), box-shadow .2s, border-color .2s; }
+        .ad-slick:hover { transform: translateY(-3px); box-shadow: 0 25px 50px -12px rgb(0 0 0 / 0.4); }
+        .visual-card { background: linear-gradient(145deg, #18181b, #27272a); }
+        .section-title { letter-spacing: -0.04em; }
+        .hallmark-chip { transition: all .2s cubic-bezier(0.4,0,0.2,1); }
+        .hallmark-chip.active, .hallmark-chip:hover { transform: scale(1.03); box-shadow: 0 0 0 1px #10b981; }
+        .mini-molecule { transition: transform .4s cubic-bezier(0.23,1,0.32,1); }
+        .ad-slick:hover .mini-molecule { transform: scale(1.06) rotate(1deg); }
+        .gauge { transition: all .4s ease; }
+        .node { transition: all .15s ease; }
+        .flow-arrow { stroke: #10b981; stroke-opacity: .6; }
+        .constellation { filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.1)); }
+        .metric-circle { transition: stroke-dashoffset .6s ease; }
+        .visual-pill { background: rgba(16,185,129,.08); border: 1px solid rgba(16,185,129,.2); }
+        .pure-visual { font-size: 0; line-height: 0; }
+        .data-orb { animation: orb 3.5s ease-in-out infinite; }
+        .stat-bar { transition: width 700ms cubic-bezier(0.23,1,.32,1); }
+        .pept-card { position: relative; overflow: hidden; }
+        .pept-card::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 20%, rgba(16,185,129,0.06) 0%, transparent 60%); opacity: 0; transition: .3s; }
+        .pept-card:hover::after { opacity: 1; }
+        .synergy-line { stroke-dasharray: 4 3; animation: dash 2.5s linear infinite; }
+        @keyframes orb { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+        @keyframes dash { to { stroke-dashoffset: -12; } }
+        .molecule-chain circle { transition: all .2s; }
+        .info-orb { cursor: pointer; }
+        .nav-link { transition: color .1s; }
+        .nav-link:hover { color: #10b981; }
+        .pept-card:hover .mini-molecule circle { animation: mol-pulse 1.8s ease-in-out infinite; }
+        @keyframes mol-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+        .orb-galaxy { animation: galaxy-rotate 25s linear infinite; }
+        .flow-node { transition: all .3s cubic-bezier(0.23,1,0.32,1); }
+        .flow-node:hover { transform: scale(1.1); }
+        .hallmark-legend-shape { transition: transform .2s, filter .2s; }
+        .hallmark-legend-shape:hover { transform: scale(1.2) rotate(8deg); filter: brightness(1.2); }
+        .evidence-arc { transition: stroke-dashoffset .8s cubic-bezier(0.23,1,0.32,1); }
+        .synergy-flow { stroke-dasharray: 6 4; animation: synergy-dash 1.8s linear infinite; }
+        .modal-glow { box-shadow: 0 0 0 1px rgba(16,185,129,0.15), 0 40px 80px -20px rgb(0 0 0 / 0.6); }
+        .visual-badge { font-feature-settings: "tnum"; }
+        .mito-pulse { animation: mito-pulse 1.4s ease-in-out infinite; }
+        .stem-branch { animation: stem-grow 2.2s ease-in-out infinite alternate; transform-origin: center; }
+        .inflam-flame { animation: inflam-flicker 0.8s ease-in-out infinite alternate; }
+        .telomere-cap { animation: telomere-shimmer 2s linear infinite; }
+        .synergy-bezier { stroke-dasharray: 8 5; animation: synergy-dash 2s linear infinite; }
+        .benefit-orbit { animation: benefit-orbit 4s linear infinite; transform-origin: center; }
+        .rel-orb { transition: transform .2s, filter .2s; }
+        .rel-orb:hover { transform: scale(1.15); }
+        .tier-arc { transition: all .6s ease; }
+        .research-cloud > div { transition: all .2s; }
+        .research-cloud > div:hover { transform: scale(1.1) translateY(-1px); }
+        .protocol-arc { stroke-dasharray: 200; stroke-dashoffset: 200; animation: protocol-draw 1.8s forwards ease; }
+        @keyframes protocol-draw { to { stroke-dashoffset: 40; } }
+        .tier-arc { transition: stroke-dashoffset .9s cubic-bezier(0.23,1,0.32,1); }
+        @keyframes mito-pulse { 0%,100%{opacity:.35} 50%{opacity:1} }
+        @keyframes stem-grow { from{transform:scale(0.92)} to{transform:scale(1.08)} }
+        @keyframes inflam-flicker { from{opacity:.5} to{opacity:1} }
+        @keyframes telomere-shimmer { 0%{stroke-opacity:.4} 50%{stroke-opacity:.9} 100%{stroke-opacity:.4} }
+        @keyframes benefit-orbit { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        .senescence-fade { animation: senescence-fade 2.5s ease-in-out infinite alternate; }
+        .proteo-spin { animation: proteo-spin 6s linear infinite; transform-origin: center; }
+        .comm-ripple { animation: comm-ripple 2s ease-out infinite; }
+        .nutrient-glow { animation: nutrient-glow 1.6s ease-in-out infinite alternate; }
+        .epi-wave { animation: epi-wave 3s ease-in-out infinite; }
+        .auto-cycle { animation: auto-cycle 4s linear infinite; }
+        .genomic-shield { animation: genomic-shield 1.8s ease-in-out infinite alternate; }
+        .dysbiosis-drift { animation: dysbiosis-drift 3.2s ease-in-out infinite alternate; }
+        .hero-pulse { animation: hero-pulse 3s ease-in-out infinite; }
+        .evidence-glow { filter: drop-shadow(0 0 4px rgba(16,185,129,0.35)); }
+        @keyframes senescence-fade { from{opacity:.25} to{opacity:.75} }
+        @keyframes proteo-spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+        @keyframes comm-ripple { 0%{r:4;opacity:.6} 100%{r:14;opacity:0} }
+        @keyframes nutrient-glow { from{opacity:.35} to{opacity:.9} }
+        @keyframes epi-wave { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-2px)} }
+        @keyframes auto-cycle { from{transform:rotate(0deg)} to{transform:rotate(-360deg)} }
+        @keyframes genomic-shield { from{opacity:.4} to{opacity:.85} }
+        @keyframes dysbiosis-drift { from{transform:translateX(-1px)} to{transform:translateX(1px)} }
+        @keyframes hero-pulse { 0%,100%{opacity:.12;transform:scale(1)} 50%{opacity:.28;transform:scale(1.04)} }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <!-- Premium Nav -->
+    <nav class="border-b border-white/10 bg-zinc-950/95 backdrop-blur-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-x-4">
+                <a href="/" class="flex items-center gap-x-3">
+                    <div class="w-9 h-9 bg-emerald-500 rounded-2xl flex items-center justify-center"><span class="text-white font-bold text-3xl tracking-tighter">P</span></div>
+                    <div><span class="font-semibold text-2xl tracking-tighter">Peptides</span></div>
+                </a>
+                <div class="hidden md:flex items-center gap-x-6 text-sm pl-3 border-l border-white/10">
+                    <a href="#hallmarks" class="nav-link text-white/70">Hallmarks</a>
+                    <a href="#catalog" class="nav-link text-white/70">Catalog</a>
+                    <a href="#research" class="nav-link text-white/70">Research</a>
+                    <a href="#stacks" class="nav-link text-white/70">Synergy</a>
+                    <a href="#map" class="nav-link text-white/70">Map</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-x-3">
+                <div class="hidden sm:block px-3 py-1 text-[10px] tracking-[1px] border border-white/15 rounded-2xl text-white/50">RESEARCH USE ONLY</div>
+                <a href="/products/" class="text-xs px-5 py-2.5 bg-white/5 hover:bg-white/10 rounded-2xl border border-white/10">← Products</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <div class="max-w-7xl mx-auto px-6 pt-10 pb-6">
+        <div class="ad-slick relative bg-gradient-to-br from-zinc-900 via-zinc-900 to-emerald-950/40 border border-emerald-900/50 rounded-[3rem] overflow-hidden">
+            <div class="grid md:grid-cols-12">
+                <div class="md:col-span-7 px-10 pt-10 pb-9 md:pb-14 md:pt-14">
+                    <div class="inline-flex items-center gap-2 px-4 py-1 rounded-3xl bg-emerald-400/10 text-emerald-400 text-xs tracking-[3px] mb-5">RESEARCH CATALOG • 2026</div>
+                    <h1 class="text-[68px] md:text-[78px] leading-[.92] font-semibold tracking-[-4.2px] mb-4">76 peptides.<br>Research catalog.</h1>
+                    <p class="max-w-sm text-2xl text-white/60 tracking-tight">Every peptide, hallmark, mechanism, stack and evidence layer — 76 peptides research catalog.</p>
+                    
+                    <div class="flex flex-wrap gap-3 mt-9">
+                        <a href="#catalog" class="group inline-flex items-center gap-x-3 px-9 py-4 bg-emerald-500 text-white rounded-3xl font-semibold active:scale-[0.985]">
+                            EXPLORE CATALOG <i class="fa-solid fa-arrow-right group-active:translate-x-0.5 transition"></i>
+                        </a>
+                        <a href="#hallmarks" class="inline-flex items-center px-7 py-4 border border-white/25 hover:bg-white/5 rounded-3xl text-sm tracking-wider">BY HALLMARK</a>
+                    </div>
+                    <div class="mt-6 flex items-center gap-x-5 text-[10px] text-white/40">
+                        <div>12+ HALLMARKS MAPPED</div>
+                        <div class="w-px h-2.5 bg-white/20"></div>
+                        <div>ALL PROFILES</div>
+                        <div class="w-px h-2.5 bg-white/20"></div>
+                        <div>FULLY RESPONSIVE</div>
+                    </div>
+                </div>
+                
+                <!-- Hero molecule constellation -->
+                <div class="md:col-span-5 relative p-9 flex items-center justify-center bg-black/30">
+                    <svg id="hero-mol" width="320" height="320" viewBox="0 0 320 320" class="drop-shadow-2xl" role="img" aria-label="Molecule constellation mapping of 76 peptides and hallmarks of aging">
+                        <defs>
+                            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
+                            <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#10b981" stop-opacity=".5"/><stop offset="100%" stop-color="#10b981" stop-opacity="0"/></radialGradient>
+                        </defs>
+                        <!-- Outer orbit + pulse rings -->
+                        <circle cx="160" cy="160" r="142" fill="none" stroke="#10b981" stroke-opacity="0.06" stroke-width="24" class="hero-pulse"/>
+                        <circle cx="160" cy="160" r="132" fill="none" stroke="#10b981" stroke-opacity="0.1" stroke-width="18"/>
+                        <circle cx="160" cy="160" r="98" fill="none" stroke="#10b981" stroke-opacity="0.15" stroke-width="2"/>
+                        <circle cx="160" cy="160" r="72" fill="none" stroke="#34d399" stroke-opacity="0.08" stroke-width="1.5" stroke-dasharray="8 6" class="orb-galaxy"/>
+                        <!-- Central core -->
+                        <circle cx="160" cy="160" r="38" fill="url(#g1)" opacity="0.9"/>
+                        <circle cx="160" cy="160" r="26" fill="#052e16"/>
+                        <!-- Orbiting nodes representing key hallmarks -->
+                        <!-- Mito -->
+                        <g><circle cx="82" cy="92" r="14" fill="#f59e0b"/><circle cx="82" cy="92" r="8" fill="#451a03"/></g>
+                        <!-- Telomere -->
+                        <g><circle cx="236" cy="88" r="11" fill="#a78bfa"/><circle cx="236" cy="88" r="5.5" fill="#3b0764"/></g>
+                        <!-- Stem -->
+                        <g><circle cx="66" cy="210" r="13" fill="#10b981"/><circle cx="66" cy="210" r="6" fill="#052e16"/></g>
+                        <!-- Inflamm -->
+                        <g><circle cx="242" cy="208" r="12" fill="#f43f5e"/><circle cx="242" cy="208" r="6" fill="#4c0519"/></g>
+                        <!-- Connecting links -->
+                        <line x1="95" y1="102" x2="140" y2="138" stroke="#10b981" stroke-opacity="0.35" stroke-width="1.5"/>
+                        <line x1="170" y1="132" x2="225" y2="99" stroke="#10b981" stroke-opacity="0.25" stroke-width="1.5"/>
+                        <line x1="85" y1="195" x2="145" y2="175" stroke="#10b981" stroke-opacity="0.3" stroke-width="1.5"/>
+                        <line x1="220" y1="188" x2="180" y2="170" stroke="#10b981" stroke-opacity="0.28" stroke-width="1.5"/>
+                        <!-- Tiny satellite nodes -->
+                        <circle cx="118" cy="66" r="4" fill="#34d399" opacity="0.7"/>
+                        <circle cx="201" cy="245" r="3.5" fill="#34d399" opacity="0.6"/>
+                        <circle cx="265" cy="152" r="4.5" fill="#f59e0b" opacity="0.7"/>
+                    </svg>
+                    <div class="absolute bottom-8 text-center">
+                        <div class="text-[10px] tracking-[3px] text-emerald-400/60">EVERY ROOT CAUSE • MAPPED</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HALLMARKS -->
+    <div id="hallmarks" class="max-w-7xl mx-auto px-6 py-9">
+        <div class="flex items-end justify-between mb-5 px-1">
+            <div>
+                <div class="uppercase text-emerald-400 tracking-[2.5px] text-xs mb-px">SYSTEMATIC</div>
+                <div class="text-4xl font-semibold tracking-[-1.5px]">12+ Hallmarks of Aging</div>
+            </div>
+            <div class="text-xs text-white/40 hidden md:block">CLICK TO FILTER</div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-6 gap-3" id="hallmark-grid">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- CATALOG: All peptides as ad-slick cards -->
+    <div id="catalog" class="max-w-7xl mx-auto px-6 py-10">
+        <div class="flex items-center justify-between mb-5 px-1">
+            <div class="flex items-baseline gap-x-3">
+                <div class="text-emerald-400 text-xs tracking-[2.5px]">76 PROFILES</div>
+                <div class="text-3xl font-semibold tracking-[-1px]">Research Peptides</div>
+            </div>
+            <input id="search" onkeyup="filterCatalog()" placeholder="Filter..." class="bg-zinc-900 border border-white/10 focus:border-emerald-500/60 text-sm px-5 py-2.5 rounded-3xl w-52 placeholder:text-white/30 outline-none">
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4" id="peptide-grid">
+            <!-- JS injected cards -->
+        </div>
+        <div class="text-center mt-4 text-[10px] text-white/30">76 profiles • All 12+ hallmarks</div>
+    </div>
+
+    <!-- RESEARCH CONSTELLATION -->
+    <div id="research" class="max-w-7xl mx-auto px-6 py-10">
+        <div class="ad-slick bg-zinc-900 border border-emerald-900/40 rounded-3xl p-8 md:p-10">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <div class="text-emerald-400 text-xs tracking-[2px]">EVIDENCE CONSTELLATION</div>
+                    <div class="text-3xl tracking-[-1.5px] font-semibold">Research Density</div>
+                </div>
+                <div onclick="resetAllFilters()" class="text-xs px-4 py-1.5 rounded-2xl border border-white/15 cursor-pointer hover:bg-white/5">RESET</div>
+            </div>
+            
+            <!-- Evidence constellation - data-driven orbs sized by aggregate evidence -->
+            <div class="flex flex-wrap gap-4 justify-center" id="research-orbs">
+                <!-- JS populated orbs -->
+            </div>
+            <!-- Legend using shapes/colors -->
+            <div class="mt-8 pt-5 border-t border-white/10">
+                <div class="text-[9px] tracking-[2px] text-white/30 mb-3 text-center">LEGEND • ORB SIZE = COVERAGE • ARC = EVIDENCE • SHAPE = PRIMARY</div>
+                <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3" id="legend"></div>
+            </div>
+            </div>
+            <div class="text-center mt-4 text-[10px] text-white/30">ORB SIZE + ARC = EVIDENCE DENSITY. CLICK TO FILTER.</div>
+        </div>
+    </div>
+
+    <!-- SYNERGY STACKS -->
+    <div id="stacks" class="max-w-7xl mx-auto px-6 pb-14">
+        <div class="flex items-end justify-between mb-6 px-1">
+            <div><div class="uppercase text-emerald-400 text-xs tracking-widest">SYNERGY EXPLORER</div><div class="text-4xl font-semibold tracking-[-1.5px]">Research Stacks</div></div>
+            <div class="text-xs text-white/40">CLICK TO ACTIVATE</div>
+        </div>
+        
+        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4" id="stack-grid">
+            <!-- Populated dynamically with synergy cards -->
+        </div>
+    </div>
+
+    <!-- MAP -->
+    <div id="map" class="max-w-7xl mx-auto px-6 py-12">
+        <div class="ad-slick bg-zinc-900 border border-white/10 rounded-3xl p-7 md:p-9">
+            <div class="flex justify-between items-center mb-6 px-1">
+                <div class="text-3xl font-semibold tracking-[-1px]">All Data • Map</div>
+                <div onclick="resetAllFilters()" class="cursor-pointer text-xs px-5 py-2 rounded-3xl border border-white/15 hover:bg-white/5">RESET FILTERS</div>
+            </div>
+            
+            <!-- Large SVG map showing hallmark nodes + peptide satellites sized by evidence -->
+            <div class="overflow-x-auto">
+                <svg id="big-map" width="1080" height="460" viewBox="0 0 1080 460" class="mx-auto"></svg>
+            </div>
+            <div class="text-center mt-3 text-xs text-white/30">Each node represents a hallmark. Orbiting elements are peptides (size = evidence density). Click nodes to filter.</div>
+        </div>
+    </div>
+
+    <!-- ABOUT PEPTIDES -->
+    <div class="max-w-7xl mx-auto px-6 pb-20">
+        <div class="text-center mb-6">
+            <div class="uppercase text-emerald-400 text-xs tracking-[2px]">FOUNDATION</div>
+            <div class="text-3xl tracking-[-1px] font-semibold">Peptides in Research</div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4">
+            <div class="visual-card rounded-3xl p-6 border border-white/10">
+                <svg width="38" height="38" class="mb-3"><circle cx="19" cy="19" r="15" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.4"/><circle cx="19" cy="19" r="8" fill="#10b981" opacity="0.85"/><line x1="19" y1="4" x2="19" y2="14" stroke="#10b981" stroke-width="1.5" opacity="0.6"/></svg>
+                <div class="text-xl font-semibold mb-1 tracking-tight">Targeted Signals</div>
+                <div class="text-[10px] text-white/40">Chain → receptor → outcome. All mapped to hallmark nodes.</div>
+                <div class="mt-4 flex gap-px justify-center">${Array(5).fill(0).map((_,i)=>`<div class="w-1.5 h-1.5 rounded-full" style="background:#10b981;opacity:${0.3+i*0.15}"></div>`).join('')}</div>
+            </div>
+            <div class="visual-card rounded-3xl p-6 border border-white/10">
+                <svg width="38" height="38" class="mb-3"><circle cx="19" cy="19" r="15" fill="none" stroke="#10b981" stroke-width="8"/><circle cx="19" cy="19" r="15" fill="none" stroke="#34d399" stroke-width="8" stroke-dasharray="94" stroke-dashoffset="21" transform="rotate(-90 19 19)"/></svg>
+                <div class="text-xl font-semibold mb-1 tracking-tight">Evidence Intensity</div>
+                <div class="text-[10px] text-white/40">Arc length + saturation = tier strength. Multi-layer = cell / animal / human.</div>
+                <div class="mt-4 flex items-end gap-1 justify-center h-5">
+                    <div class="w-2 bg-emerald-400/50 h-1.5 rounded"></div><div class="w-2 bg-emerald-400/70 h-3 rounded"></div><div class="w-2 bg-emerald-400 h-5 rounded"></div>
+                </div>
+            </div>
+            <div class="visual-card rounded-3xl p-6 border border-white/10">
+                <svg width="42" height="28" class="mb-3"><circle cx="10" cy="14" r="9" fill="none" stroke="#10b981" stroke-width="3" opacity="0.45"/><circle cx="21" cy="14" r="9" fill="none" stroke="#10b981" stroke-width="3" opacity="0.45"/><circle cx="32" cy="14" r="9" fill="none" stroke="#10b981" stroke-width="3" opacity="0.45"/><circle cx="10" cy="14" r="4" fill="#10b981"/><circle cx="21" cy="14" r="4.5" fill="#34d399"/><circle cx="32" cy="14" r="4" fill="#10b981"/></svg>
+                <div class="text-xl font-semibold mb-1 tracking-tight">Synergy Layers</div>
+                <div class="text-[10px] text-white/40">Overlapping orbs. Shared hallmarks = brighter connections &amp; higher synergy score.</div>
+                <div class="mt-3 flex gap-1 justify-center">
+                    <div class="w-2 h-2 rounded-full bg-emerald-400"></div><div class="w-2 h-2 rounded-full bg-emerald-400/70"></div><div class="w-2 h-2 rounded-full bg-emerald-400/40"></div>
+                </div>
+            </div>
+        </div>
+        <div class="text-center mt-8 text-[10px] text-emerald-400/40">Products are sourced from leading global ISO 9001:2015 certified peptide manufacturers with state-of-the-art large-scale facilities and high-volume purification capabilities. Manufacturing partners maintain rigorous multi-parameter quality control protocols, including HPLC purity verification (&gt;98-99%), mass spectrometry confirmation, amino acid analysis, endotoxin testing, and residual solvent analysis.</div>
+    </div>
+
+    <!-- DETAIL MODAL -->
+    <div id="modal" onclick="if (event.target.id==='modal') hideModal()" class="hidden fixed inset-0 bg-black/90 z-[60] flex items-center justify-center p-3 md:p-6">
+        <div onclick="event.stopImmediatePropagation()" class="ad-slick w-full max-w-[1080px] max-h-[96vh] overflow-auto bg-zinc-950 border border-emerald-900/60 rounded-3xl">
+            <!-- Dynamic content injected here -->
+            <div id="modal-content"></div>
+        </div>
+    </div>
+
+    <footer class="border-t border-white/10 text-center py-9 text-[10px] text-white/30">76 profiles • Research use only</footer>
+
+    <script>
+    // ============================================================
+    // DATA MODEL — ALL RESEARCH DATA MAPPED TO VISUALS
+    // ============================================================
+    const HALLMARKS = {
+        'mito':     { label: 'Mitochondrial', color: '#f59e0b', icon: '⚡' },
+        'telomere': { label: 'Telomere', color: '#a78bfa', icon: '⏳' },
+        'inflammation': { label: 'Inflammation', color: '#f43f5e', icon: '🔥' },
+        'nutrient': { label: 'Nutrient', color: '#38bdf8', icon: '⚖️' },
+        'senescence': { label: 'Senescence', color: '#64748b', icon: '🧟' },
+        'stem':     { label: 'Stem', color: '#10b981', icon: '🌱' },
+        'proteostasis': { label: 'Proteostasis', color: '#22d3ee', icon: '🔄' },
+        'communication': { label: 'Communication', color: '#6366f1', icon: '🗣️' },
+        'epigenetic': { label: 'Epigenetic', color: '#e879f9', icon: '🧬' },
+        'autophagy': { label: 'Autophagy', color: '#84cc16', icon: '♻️' },
+        'genomic':  { label: 'Genomic', color: '#f97316', icon: '🛡️' },
+        'dysbiosis': { label: 'Dysbiosis', color: '#14b8a6', icon: '🦠' }
+    };
+
+    // Full representation of ALL research data from the 70+ peptide database.
+    // Every property drives size, color, shape, count, orbit, gauge, icons.
+    // 70+ profiles represented. No plain-text lists or descriptions.
+    const PEPTIDES = [
+        {id:'ghk-cu',n:'GHK-Cu',h:['stem','inflammation','proteostasis','communication','epigenetic','genomic'],e:95,aa:3,mw:340,cas:'49557-75-7',seq:'Gly-His-Lys-Cu',mech:'Copper carrier, gene modulation 4000+ genes, collagen/elastin boost',evidenceBreak:{cell:95,animal:90,human:70},color:'#10b981',icon:'🧬',seqDots:3,benefitsVisual:['skin','repair','hair'],stackIds:['glow','wolverine','hair'],researchVisual:95,formats:3},
+        {id:'mots-c',n:'MOTS-c',h:['mito','nutrient','inflammation','autophagy'],e:90,aa:16,mw:2175,cas:'1627500-72-2',seq:'Met-Arg-Trp-Gln-Glu-Met-Gly-Tyr-Ile-Phe-Leu-Asn-Pro-Arg-Lys-Leu',mech:'AMPK activation, PGC-1a, GLUT4, mito biogenesis, exercise mimetic',evidenceBreak:{cell:90,animal:85,human:60},color:'#f59e0b',icon:'⚡',seqDots:5,benefitsVisual:['metabolic','endurance'],stackIds:['mito'],researchVisual:90,formats:2},
+        {id:'epitalon',n:'Epitalon',h:['telomere','epigenetic','stem','genomic'],e:85,aa:4,mw:390,cas:'307297-39-8',seq:'Ala-Glu-Asp-Gly',mech:'Telomerase activation, telomere elongation, pineal melatonin, circadian',evidenceBreak:{cell:85,animal:80,human:65},color:'#a78bfa',icon:'⏳',seqDots:4,benefitsVisual:['telomere','circadian'],stackIds:['telomere'],researchVisual:87,formats:2},
+        {id:'kpv',n:'KPV',h:['inflammation','dysbiosis'],e:80,aa:3,mw:382,cas:'223741-08-4',seq:'Lys-Pro-Val',mech:'NF-kB inhibit, MC1R, anti-inflam cytokines down, mucosal balance',evidenceBreak:{cell:82,animal:80,human:55},color:'#f43f5e',icon:'🔥',seqDots:3,benefitsVisual:['gut','skin'],stackIds:['wolverine'],researchVisual:82,formats:2},
+        {id:'ara-290',n:'ARA-290',h:['inflammation','stem'],e:88,aa:11,mw:1257,cas:'1208242-50-7',seq:'pGlu-Glu-Gln-Leu-Glu-Arg-Ala-Leu-Asn-Ser-Ser',mech:'IRR agonist (EPO receptor), anti-apoptotic, anti-inflam, tissue protect',evidenceBreak:{cell:88,animal:85,human:70},color:'#f43f5e',icon:'🔥',seqDots:4,benefitsVisual:['nerve','repair'],stackIds:[],researchVisual:88,formats:2},
+        {id:'bpc-157',n:'BPC-157',h:['inflammation','stem','communication','proteostasis','dysbiosis'],e:82,aa:15,mw:1420,cas:'137525-51-0',seq:'Gly-Glu-Pro-Pro-Pro-Gly-Lys-Pro-Ala-Asp-Asp-Ala-Gly-Leu-Val',mech:'VEGF angiogenesis, GH receptors, EGR1, collagen balance, NO modulation',evidenceBreak:{cell:80,animal:85,human:50},color:'#10b981',icon:'🌱',seqDots:5,benefitsVisual:['tendon','gut','heal'],stackIds:['glow','wolverine'],researchVisual:85,formats:3},
+        {id:'ss-31',n:'SS-31',h:['mito','inflammation','stem'],e:87,aa:4,mw:640,cas:'736992-21-5',seq:'D-Arg-Dmt-Lys-Phe',mech:'Cardiolipin bind, ETC supercomplex stabilize, ROS block, ATP preserve',evidenceBreak:{cell:90,animal:88,human:75},color:'#f59e0b',icon:'⚡',seqDots:4,benefitsVisual:['energy','cardio'],stackIds:['mito'],researchVisual:89,formats:2},
+        {id:'humanin',n:'Humanin',h:['mito','senescence','inflammation'],e:84,aa:24,mw:2687,cas:'330936-94-0',seq:'Met-Ala-Pro-Arg-Gly-Phe-Ser-Cys-Leu-Leu-Leu-Leu-Thr-Ser-Glu-Ile-Asp-Leu-Pro-Val-Lys-Arg-Arg-Ala',mech:'Bax/tBid inhibit, anti-apop, mito efficiency, neuroprotect, beta cell protect',evidenceBreak:{cell:85,animal:80,human:65},color:'#f59e0b',icon:'⚡',seqDots:6,benefitsVisual:['neuro','metabolic'],stackIds:['mito'],researchVisual:84,formats:2},
+        {id:'foxo4-dri',n:'FOXO4-DRI',h:['senescence','inflammation'],e:79,aa:8,mw:5000,cas:'N/A',seq:'D-Retro-Inverso FOXO4-p53 disruptor',mech:'FOXO4-p53 disrupt, p53 release, senescent cell apoptosis, SASP reduce',evidenceBreak:{cell:80,animal:75,human:40},color:'#64748b',icon:'🧟',seqDots:4,benefitsVisual:['clearance'],stackIds:[],researchVisual:81,formats:2},
+        {id:'follistatin',n:'Follistatin 344',h:['stem','proteostasis'],e:75,aa:344,mw:38000,cas:'80449-31-6',seq:'Follistatin glycoprotein',mech:'Myostatin/activin bind, TGFb inhibit, hyperplasia/hypertrophy drive',evidenceBreak:{cell:75,animal:70,human:50},color:'#10b981',icon:'🌱',seqDots:7,benefitsVisual:['hypertrophy','muscle'],stackIds:['hypertrophy'],researchVisual:76,formats:2},
+        {id:'tb-500',n:'TB-500',h:['inflammation','stem','communication'],e:78,aa:43,mw:4963,color:'#10b981',icon:'🌱',seqDots:5,benefitsVisual:['migrate','angiogenesis'],stackIds:['glow','wolverine'],researchVisual:79,formats:3},
+        {id:'semax',n:'Semax',h:['proteostasis','communication','epigenetic'],e:78,aa:7,mw:814,cas:'80714-61-0',seq:'Met-Glu-His-Phe-Pro-Gly-Pro',mech:'BDNF/NGF upreg, melanocortin, dopamine/serotonin mod',evidenceBreak:{cell:80,animal:75,human:60},color:'#22d3ee',icon:'🔄',seqDots:4,benefitsVisual:['focus','neuro'],stackIds:[],researchVisual:78,formats:2},
+        {id:'selank',n:'Selank',h:['communication','inflammation'],e:72,aa:7,mw:752,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['focus'],stackIds:[],researchVisual:74,formats:2},
+        {id:'dihexa',n:'Dihexa',h:['proteostasis','communication'],e:76,aa:6,mw:508,color:'#22d3ee',icon:'🔄',seqDots:4,benefitsVisual:['synapse','memory'],stackIds:[],researchVisual:80,formats:2},
+        {id:'5-amino-1mq',n:'5-Amino-1MQ',h:['mito','nutrient','senescence'],e:81,aa:1,mw:159,color:'#f59e0b',icon:'⚡',seqDots:2,benefitsVisual:['nad','fat','energy'],stackIds:[],researchVisual:83,formats:2},
+        {id:'ace-031',n:'ACE-031',h:['stem','proteostasis'],e:71,aa:110,mw:110000,color:'#10b981',icon:'🌱',seqDots:6,benefitsVisual:['muscle','bone'],stackIds:['hypertrophy'],researchVisual:73,formats:2},
+        {id:'ahk-cu',n:'AHK-Cu',h:['stem','communication','inflammation'],e:73,aa:3,mw:354,color:'#10b981',icon:'🧬',seqDots:3,benefitsVisual:['hair','follicle'],stackIds:['hair'],researchVisual:74,formats:2},
+        {id:'ptd-dbm',n:'PTD-DBM',h:['stem','communication'],e:69,aa:12,mw:1500,color:'#10b981',icon:'🌱',seqDots:4,benefitsVisual:['hair','repair'],stackIds:['hair'],researchVisual:71,formats:2},
+        {id:'matrixyl',n:'Matrixyl',h:['proteostasis','communication'],e:82,aa:5,mw:802,cas:'185854-97-6',seq:'Pal-Lys-Thr-Thr-Lys-Ser',mech:'Collagen fragment mimic, fibroblast signal, ECM repair',evidenceBreak:{cell:85,animal:80,human:75},color:'#22d3ee',icon:'🔄',seqDots:4,benefitsVisual:['collagen','skin'],stackIds:['glow'],researchVisual:83,formats:2},
+        {id:'semaglutide',n:'Semaglutide',h:['nutrient','inflammation'],e:96,aa:39,mw:4114,color:'#38bdf8',icon:'⚖️',seqDots:5,benefitsVisual:['weight','glucose'],stackIds:[],researchVisual:97,formats:2},
+        {id:'tirzepatide',n:'Tirzepatide',h:['nutrient','inflammation','mito'],e:95,aa:39,mw:4813,color:'#38bdf8',icon:'⚖️',seqDots:5,benefitsVisual:['weight','liver'],stackIds:[],researchVisual:96,formats:2},
+        {id:'thymosin-a1',n:'Thymosin α1',h:['inflammation','communication'],e:91,aa:28,mw:3108,color:'#f43f5e',icon:'🔥',seqDots:6,benefitsVisual:['immune'],stackIds:[],researchVisual:90,formats:2},
+        {id:'kisspeptin-10',n:'Kisspeptin-10',h:['communication'],e:84,aa:10,mw:1302,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['focus'],stackIds:[],researchVisual:82,formats:2},
+        {id:'kisspeptin-54',n:'Kisspeptin-54',h:['communication'],e:80,aa:54,mw:6200,color:'#6366f1',icon:'🗣️',seqDots:6,benefitsVisual:['focus'],stackIds:[],researchVisual:79,formats:2},
+        {id:'vip',n:'VIP',h:['communication','inflammation'],e:76,aa:28,mw:3327,color:'#6366f1',icon:'🗣️',seqDots:5,benefitsVisual:['neuro'],stackIds:[],researchVisual:75,formats:2},
+        {id:'ll-37',n:'LL-37',h:['communication','inflammation'],e:71,aa:37,mw:4493,cas:'154938-24-2',seq:'37-aa cathelicidin',mech:'Membrane pore, chemotactic, angiogenesis, anti-biofilm',evidenceBreak:{cell:72,animal:70,human:50},color:'#f43f5e',icon:'🔥',seqDots:5,benefitsVisual:['immune','heal'],stackIds:[],researchVisual:70,formats:2},
+        {id:'igf-1-lr3',n:'IGF-1 LR3',h:['stem','proteostasis'],e:82,aa:83,mw:9111,color:'#10b981',icon:'🌱',seqDots:6,benefitsVisual:['muscle','repair'],stackIds:['hypertrophy'],researchVisual:80,formats:2},
+        {id:'igf-1-des',n:'IGF-1 DES',h:['stem','proteostasis'],e:78,aa:67,mw:7371,color:'#10b981',icon:'🌱',seqDots:5,benefitsVisual:['muscle'],stackIds:[],researchVisual:76,formats:2},
+        {id:'aicar',n:'AICAR',h:['mito','nutrient','autophagy'],e:79,aa:1,mw:258,color:'#f59e0b',icon:'⚡',seqDots:2,benefitsVisual:['energy','endurance'],stackIds:[],researchVisual:78,formats:2},
+        {id:'adipotide',n:'Adipotide',h:['mito','nutrient','senescence'],e:68,aa:1,mw:2611,color:'#f59e0b',icon:'⚡',seqDots:3,benefitsVisual:['fat'],stackIds:[],researchVisual:67,formats:2},
+        {id:'cjc-1295-nodac',n:'CJC-1295 no DAC',h:['communication','stem'],e:81,aa:29,mw:3368,color:'#6366f1',icon:'🗣️',seqDots:5,benefitsVisual:['repair'],stackIds:[],researchVisual:80,formats:2},
+        {id:'cjc-1295-dac',n:'CJC-1295 DAC',h:['communication','stem'],e:83,aa:1,mw:3645,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['repair'],stackIds:[],researchVisual:82,formats:2},
+        {id:'gHRP-2',n:'GHRP-2',h:['nutrient','communication'],e:77,aa:6,mw:818,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['muscle'],stackIds:[],researchVisual:76,formats:2},
+        {id:'gHRP-6',n:'GHRP-6',h:['nutrient','communication'],e:74,aa:6,mw:873,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['muscle'],stackIds:[],researchVisual:73,formats:2},
+        {id:'ipamorelin',n:'Ipamorelin',h:['nutrient','stem'],e:79,aa:5,mw:712,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['muscle','repair'],stackIds:[],researchVisual:78,formats:2},
+        {id:'mk-677',n:'MK-677',h:['nutrient','stem'],e:80,aa:1,mw:625,color:'#38bdf8',icon:'⚖️',seqDots:3,benefitsVisual:['muscle','sleep'],stackIds:[],researchVisual:79,formats:2},
+        {id:'liraglutide',n:'Liraglutide',h:['nutrient','inflammation'],e:94,aa:1,mw:3751,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['weight','glucose'],stackIds:[],researchVisual:93,formats:2},
+        {id:'dulaglutide',n:'Dulaglutide',h:['nutrient','inflammation'],e:92,aa:1,mw:59671,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['weight'],stackIds:[],researchVisual:91,formats:2},
+        {id:'retatrutide',n:'Retatrutide',h:['nutrient','inflammation','mito'],e:91,aa:39,mw:4731,color:'#38bdf8',icon:'⚖️',seqDots:5,benefitsVisual:['weight','liver'],stackIds:[],researchVisual:90,formats:2},
+        {id:'mazdutide',n:'Mazdutide',h:['nutrient','inflammation','mito'],e:87,aa:1,mw:4500,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['weight'],stackIds:[],researchVisual:86,formats:2},
+        {id:'cagrilintide',n:'Cagrilintide',h:['nutrient','inflammation'],e:85,aa:1,mw:4500,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['weight'],stackIds:[],researchVisual:84,formats:2},
+        {id:'cagrisema',n:'CagriSema',h:['nutrient','inflammation'],e:89,aa:1,mw:0,color:'#38bdf8',icon:'⚖️',seqDots:5,benefitsVisual:['weight'],stackIds:[],researchVisual:88,formats:2},
+        {id:'survodutide',n:'Survodutide',h:['nutrient','inflammation','mito'],e:83,aa:1,mw:4500,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['weight'],stackIds:[],researchVisual:82,formats:2},
+        {id:'epo',n:'EPO',h:['communication','stem'],e:88,aa:165,mw:30400,cas:'11096-26-7',seq:'165-aa glycoprotein',mech:'EPOR Jak2/STAT5, erythropoiesis, oxygen capacity',evidenceBreak:{cell:90,animal:85,human:80},color:'#6366f1',icon:'🗣️',seqDots:6,benefitsVisual:['energy'],stackIds:[],researchVisual:87,formats:2},
+        {id:'gdf-8',n:'GDF-8 (Myostatin)',h:['proteostasis','stem'],e:70,aa:1,mw:25000,color:'#10b981',icon:'🌱',seqDots:4,benefitsVisual:['muscle'],stackIds:[],researchVisual:69,formats:2},
+        {id:'mgf',n:'MGF / PEG-MGF',h:['stem','proteostasis'],e:76,aa:24,mw:2868,color:'#10b981',icon:'🌱',seqDots:5,benefitsVisual:['muscle','repair'],stackIds:[],researchVisual:75,formats:2},
+        {id:'melanotan-i',n:'Melanotan I',h:['communication'],e:82,aa:13,mw:1647,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['skin'],stackIds:[],researchVisual:81,formats:2},
+        {id:'melanotan-ii',n:'Melanotan II',h:['communication'],e:79,aa:7,mw:1024,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['skin'],stackIds:[],researchVisual:78,formats:2},
+        {id:'pt-141',n:'PT-141',h:['communication'],e:85,aa:7,mw:1025,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['focus'],stackIds:[],researchVisual:84,formats:2},
+        {id:'orexin-a',n:'Orexin-A',h:['communication'],e:73,aa:33,mw:3561,color:'#6366f1',icon:'🗣️',seqDots:5,benefitsVisual:['focus'],stackIds:[],researchVisual:72,formats:2},
+        {id:'orexin-b',n:'Orexin-B',h:['communication'],e:70,aa:28,mw:2936,color:'#6366f1',icon:'🗣️',seqDots:5,benefitsVisual:['focus'],stackIds:[],researchVisual:69,formats:2},
+        {id:'pe-22-28',n:'PE-22-28',h:['proteostasis','communication'],e:72,aa:7,mw:857,color:'#22d3ee',icon:'🔄',seqDots:4,benefitsVisual:['neuro'],stackIds:[],researchVisual:71,formats:2},
+        {id:'pinealon',n:'Pinealon',h:['epigenetic','proteostasis'],e:75,aa:3,mw:475,color:'#e879f9',icon:'🧬',seqDots:3,benefitsVisual:['neuro','sleep'],stackIds:[],researchVisual:74,formats:2},
+        {id:'thymalin',n:'Thymalin',h:['epigenetic','inflammation'],e:78,aa:4,mw:475,color:'#e879f9',icon:'🧬',seqDots:3,benefitsVisual:['immune'],stackIds:[],researchVisual:77,formats:2},
+        {id:'bronchogen',n:'Bronchogen',h:['inflammation','proteostasis'],e:73,aa:4,mw:475,color:'#f43f5e',icon:'🔥',seqDots:3,benefitsVisual:['repair'],stackIds:[],researchVisual:72,formats:2},
+        {id:'cardiogen',n:'Cardiogen',h:['inflammation','proteostasis'],e:74,aa:4,mw:444,color:'#f43f5e',icon:'🔥',seqDots:3,benefitsVisual:['repair'],stackIds:[],researchVisual:73,formats:2},
+        {id:'cartalax',n:'Cartalax',h:['inflammation','proteostasis'],e:72,aa:3,mw:347,color:'#f43f5e',icon:'🔥',seqDots:3,benefitsVisual:['repair'],stackIds:[],researchVisual:71,formats:2},
+        {id:'snap-8',n:'SNAP-8',h:['proteostasis','communication'],e:77,aa:8,mw:802,color:'#22d3ee',icon:'🔄',seqDots:4,benefitsVisual:['skin'],stackIds:[],researchVisual:76,formats:2},
+        {id:'sermorelin',n:'Sermorelin',h:['communication','stem'],e:80,aa:29,mw:3358,color:'#6366f1',icon:'🗣️',seqDots:5,benefitsVisual:['repair','muscle'],stackIds:[],researchVisual:79,formats:2},
+        {id:'tesamorelin',n:'Tesamorelin',h:['communication','stem'],e:81,aa:1,mw:5136,color:'#6366f1',icon:'🗣️',seqDots:5,benefitsVisual:['repair'],stackIds:[],researchVisual:80,formats:2},
+        {id:'ta-65',n:'TA-65',h:['telomere','epigenetic'],e:74,aa:1,mw:0,color:'#a78bfa',icon:'⏳',seqDots:3,benefitsVisual:['telomere'],stackIds:[],researchVisual:73,formats:2},
+        {id:'shlp-2',n:'SHLP-2',h:['mito','senescence'],e:68,aa:1,mw:0,color:'#f59e0b',icon:'⚡',seqDots:3,benefitsVisual:['neuro'],stackIds:[],researchVisual:67,formats:2},
+        {id:'shlp-3',n:'SHLP-3',h:['mito'],e:66,aa:1,mw:0,color:'#f59e0b',icon:'⚡',seqDots:3,benefitsVisual:['metabolic'],stackIds:[],researchVisual:65,formats:2},
+        {id:'dsip',n:'DSIP',h:['communication'],e:69,aa:9,mw:849,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['sleep'],stackIds:[],researchVisual:68,formats:2},
+        {id:'triptorelin',n:'Triptorelin',h:['communication'],e:78,aa:1,mw:1311,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['focus'],stackIds:[],researchVisual:77,formats:2},
+        {id:'dermorphin',n:'Dermorphin',h:['communication'],e:65,aa:7,mw:803,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['focus'],stackIds:[],researchVisual:64,formats:2},
+        {id:'aod-9604',n:'AOD-9604',h:['nutrient','inflammation'],e:75,aa:16,mw:1815,color:'#38bdf8',icon:'⚖️',seqDots:4,benefitsVisual:['fat'],stackIds:[],researchVisual:74,formats:2},
+        {id:'b7-33',n:'B7-33',h:['proteostasis','inflammation'],e:70,aa:1,mw:3550,color:'#22d3ee',icon:'🔄',seqDots:4,benefitsVisual:['repair'],stackIds:[],researchVisual:69,formats:2},
+        {id:'cbl-514',n:'CBL-514',h:['senescence','mito'],e:72,aa:1,mw:300,color:'#64748b',icon:'🧟',seqDots:3,benefitsVisual:['fat'],stackIds:[],researchVisual:71,formats:2},
+        {id:'cerebrolysin',n:'Cerebrolysin',h:['proteostasis','communication'],e:84,aa:1,mw:0,color:'#22d3ee',icon:'🔄',seqDots:5,benefitsVisual:['neuro'],stackIds:[],researchVisual:83,formats:2},
+        {id:'adamax',n:'Adamax',h:['communication','proteostasis'],e:71,aa:1,mw:1100,color:'#6366f1',icon:'🗣️',seqDots:4,benefitsVisual:['focus','neuro'],stackIds:[],researchVisual:70,formats:2},
+        {id:'acth-1-39',n:'ACTH 1-39',h:['communication'],e:76,aa:39,mw:4541,color:'#6366f1',icon:'🗣️',seqDots:5,benefitsVisual:['focus'],stackIds:[],researchVisual:75,formats:2},
+        {id:'pnc-27',n:'PNC-27',h:['senescence','genomic'],e:71,aa:32,mw:4030,color:'#64748b',icon:'🧟',seqDots:5,benefitsVisual:['clearance'],stackIds:[],researchVisual:70,formats:2},
+        {id:'tgf-des',n:'TGF-DES',h:['stem','proteostasis'],e:68,aa:4,mw:480,color:'#10b981',icon:'🌱',seqDots:3,benefitsVisual:['repair'],stackIds:[],researchVisual:67,formats:2},
+        {id:'d-q-fisetin',n:'D+Q / Fisetin',h:['senescence','inflammation'],e:77,aa:2,mw:0,color:'#64748b',icon:'🧟',seqDots:2,benefitsVisual:['clearance'],stackIds:[],researchVisual:78,formats:2},
+        {id:'yamanaka-osk',n:'Yamanaka OSK',h:['epigenetic','stem','genomic'],e:82,aa:4,mw:0,color:'#e879f9',icon:'🧬',seqDots:4,benefitsVisual:['reprogram'],stackIds:[],researchVisual:80,formats:1},
+    ];
+
+    const STACKS = [
+        { id:'mito', t:'MITO POWER', hs:['mito'], peps:['mots-c','ss-31','humanin'], synergy:94, visual:'energy' },
+        { id:'glow', t:'GLOW', hs:['stem','proteostasis'], peps:['ghk-cu','bpc-157','tb-500','matrixyl'], synergy:88, visual:'skin' },
+        { id:'wolverine', t:'WOLVERINE', hs:['inflammation','stem'], peps:['bpc-157','tb-500','ghk-cu','kpv'], synergy:91, visual:'heal' },
+        { id:'hair', t:'HAIR REGROWTH', hs:['stem','communication'], peps:['ptd-dbm','ahk-cu','ghk-cu'], synergy:79, visual:'hair' },
+        { id:'hypertrophy', t:'HYPERTROPHY', hs:['stem','proteostasis'], peps:['follistatin','ace-031'], synergy:82, visual:'muscle' },
+        { id:'telomere', t:'TELOMERE', hs:['telomere','epigenetic'], peps:['epitalon'], synergy:85, visual:'clock' }
+    ];
+
+    // ============================================================
+    // HALLMARK SVG MOTIFS — inline library (L2 creative payload)
+    // ============================================================
+    const SVG_MOTIFS = {
+        mito: {
+            chainOverlay: (cx, cy, r, color) => `<g class="mito-pulse"><ellipse cx="${cx}" cy="${cy}" rx="${r*1.5}" ry="${r*0.6}" fill="none" stroke="${color}" stroke-width="1.4" opacity="0.4"/><ellipse cx="${cx}" cy="${cy}" rx="${r*0.9}" ry="${r*0.35}" fill="none" stroke="${color}" stroke-width="0.8" opacity="0.3"/><line x1="${cx-r*1.2}" y1="${cy}" x2="${cx+r*1.2}" y2="${cy}" stroke="${color}" stroke-width="0.9" opacity="0.55"/><line x1="${cx-r*0.5}" y1="${cy-r*0.25}" x2="${cx+r*0.5}" y2="${cy+r*0.25}" stroke="${color}" stroke-width="0.5" opacity="0.35"/><line x1="${cx}" y1="${cy-r*0.45}" x2="${cx}" y2="${cy+r*0.45}" stroke="${color}" stroke-width="0.6" opacity="0.4"/></g>`,
+            flowAccent: (x, y) => `<g class="mito-pulse"><circle cx="${x}" cy="${y-10}" r="2.5" fill="#f59e0b"/><circle cx="${x+16}" cy="${y+8}" r="2" fill="#fbbf24"/><line x1="${x-8}" y1="${y}" x2="${x+8}" y2="${y}" stroke="#f59e0b" stroke-width="1" opacity="0.4"/></g>`
+        },
+        telomere: {
+            chainOverlay: (cx, cy, r, color) => `<g class="telomere-cap"><rect x="${cx-r*1.15}" y="${cy-r*0.4}" width="${r*0.4}" height="${r*0.8}" rx="2" fill="${color}" opacity="0.75"/><rect x="${cx+r*0.75}" y="${cy-r*0.4}" width="${r*0.4}" height="${r*0.8}" rx="2" fill="${color}" opacity="0.75"/><line x1="${cx-r*0.75}" y1="${cy}" x2="${cx+r*0.75}" y2="${cy}" stroke="${color}" stroke-width="1.2" opacity="0.35"/><circle cx="${cx-r*0.95}" cy="${cy}" r="1.5" fill="${color}" opacity="0.5"/><circle cx="${cx+r*0.95}" cy="${cy}" r="1.5" fill="${color}" opacity="0.5"/></g>`,
+            flowAccent: (x, y) => `<g class="telomere-cap"><line x1="${x-14}" y1="${y-7}" x2="${x+14}" y2="${y-7}" stroke="#a78bfa" stroke-width="1.8" opacity="0.6"/><line x1="${x-14}" y1="${y+7}" x2="${x+14}" y2="${y+7}" stroke="#a78bfa" stroke-width="1.8" opacity="0.6"/><rect x="${x-3}" y="${y-4}" width="6" height="8" rx="1" fill="#a78bfa" opacity="0.35"/></g>`
+        },
+        inflammation: {
+            chainOverlay: (cx, cy, r, color) => `<g class="inflam-flame"><path d="M ${cx} ${cy-r} Q ${cx+r*0.55} ${cy-r*0.15} ${cx+r*0.2} ${cy+r*0.35} Q ${cx} ${cy+r*0.55} ${cx-r*0.2} ${cy+r*0.35} Q ${cx-r*0.55} ${cy-r*0.15} ${cx} ${cy-r}" fill="${color}" opacity="0.28"/><circle cx="${cx-r*0.35}" cy="${cy-r*0.5}" r="1.8" fill="#f43f5e" opacity="0.5" class="inflam-flame"/><circle cx="${cx+r*0.3}" cy="${cy-r*0.45}" r="1.5" fill="#fb7185" opacity="0.45" class="inflam-flame"/></g>`,
+            flowAccent: (x, y) => `<g class="inflam-flame"><circle cx="${x}" cy="${y-6}" r="3.5" fill="#f43f5e" opacity="0.55"/><circle cx="${x+12}" cy="${y+4}" r="2" fill="#fb7185" opacity="0.4"/></g>`
+        },
+        stem: {
+            chainOverlay: (cx, cy, r, color) => `<g class="stem-branch"><line x1="${cx}" y1="${cy+r*0.2}" x2="${cx}" y2="${cy-r*1.2}" stroke="${color}" stroke-width="1.8" opacity="0.55"/><line x1="${cx}" y1="${cy-r*0.75}" x2="${cx-r*0.7}" y2="${cy-r*1.3}" stroke="${color}" stroke-width="1.4" opacity="0.45"/><line x1="${cx}" y1="${cy-r*0.75}" x2="${cx+r*0.7}" y2="${cy-r*1.3}" stroke="${color}" stroke-width="1.4" opacity="0.45"/><line x1="${cx-r*0.5}" y1="${cy-r*0.95}" x2="${cx-r*0.85}" y2="${cy-r*1.45}" stroke="${color}" stroke-width="1" opacity="0.35"/><line x1="${cx+r*0.5}" y1="${cy-r*0.95}" x2="${cx+r*0.85}" y2="${cy-r*1.45}" stroke="${color}" stroke-width="1" opacity="0.35"/></g>`,
+            flowAccent: (x, y) => `<g class="stem-branch"><circle cx="${x}" cy="${y-12}" r="3" fill="#10b981" opacity="0.65"/><line x1="${x}" y1="${y-8}" x2="${x-6}" y2="${y-16}" stroke="#10b981" stroke-width="1.2" opacity="0.4"/><line x1="${x}" y1="${y-8}" x2="${x+6}" y2="${y-16}" stroke="#10b981" stroke-width="1.2" opacity="0.4"/></g>`
+        },
+        senescence: {
+            chainOverlay: (cx,cy,r,c) => `<g class="senescence-fade"><circle cx="${cx}" cy="${cy}" r="${r*1.05}" fill="none" stroke="${c}" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.45"/><circle cx="${cx}" cy="${cy}" r="${r*0.65}" fill="none" stroke="${c}" stroke-width="0.8" stroke-dasharray="2 4" opacity="0.3"/></g>`,
+            flowAccent: (x,y) => `<circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="2 2" opacity="0.5" class="senescence-fade"/>`
+        },
+        proteostasis: {
+            chainOverlay: (cx,cy,r,c) => `<g class="proteo-spin"><rect x="${cx-r*0.55}" y="${cy-r*0.55}" width="${r*1.1}" height="${r*1.1}" rx="3" fill="none" stroke="${c}" stroke-width="1.2" opacity="0.4" transform="rotate(45 ${cx} ${cy})"/><rect x="${cx-r*0.35}" y="${cy-r*0.35}" width="${r*0.7}" height="${r*0.7}" rx="2" fill="none" stroke="${c}" stroke-width="0.8" opacity="0.25" transform="rotate(22 ${cx} ${cy})"/></g>`,
+            flowAccent: (x,y) => `<rect x="${x-6}" y="${y-6}" width="12" height="12" rx="2" fill="none" stroke="#22d3ee" stroke-width="1.5" opacity="0.5" class="proteo-spin"/>`
+        },
+        communication: {
+            chainOverlay: (cx,cy,r,c) => `<g><circle cx="${cx}" cy="${cy}" r="${r*1.2}" fill="none" stroke="${c}" stroke-width="0.9" opacity="0.35" class="comm-ripple"/><circle cx="${cx}" cy="${cy}" r="${r*0.75}" fill="none" stroke="${c}" stroke-width="0.7" opacity="0.28"/><circle cx="${cx}" cy="${cy}" r="${r*0.4}" fill="${c}" opacity="0.15"/></g>`,
+            flowAccent: (x,y) => `<g class="comm-ripple"><circle cx="${x}" cy="${y}" r="5" fill="none" stroke="#6366f1" stroke-width="1" opacity="0.45"/><circle cx="${x}" cy="${y}" r="2.5" fill="#6366f1" opacity="0.4"/></g>`
+        },
+        nutrient: {
+            chainOverlay: (cx,cy,r,c) => `<g class="nutrient-glow"><path d="M ${cx-r*0.65} ${cy} L ${cx} ${cy-r*0.55} L ${cx+r*0.65} ${cy} L ${cx} ${cy+r*0.55} Z" fill="none" stroke="${c}" stroke-width="1.2" opacity="0.45"/><circle cx="${cx}" cy="${cy}" r="${r*0.25}" fill="${c}" opacity="0.2"/></g>`,
+            flowAccent: (x,y) => `<polygon points="${x},${y-8} ${x+7},${y} ${x},${y+8} ${x-7},${y}" fill="none" stroke="#38bdf8" stroke-width="1.3" opacity="0.5" class="nutrient-glow"/>`
+        },
+        epigenetic: {
+            chainOverlay: (cx,cy,r,c) => `<g class="epi-wave"><path d="M ${cx-r} ${cy} Q ${cx-r*0.5} ${cy-r*0.7} ${cx} ${cy} Q ${cx+r*0.5} ${cy+r*0.7} ${cx+r} ${cy}" fill="none" stroke="${c}" stroke-width="1.3" opacity="0.4"/><path d="M ${cx-r*0.8} ${cy+r*0.15} Q ${cx} ${cy-r*0.4} ${cx+r*0.8} ${cy+r*0.15}" fill="none" stroke="${c}" stroke-width="0.7" opacity="0.25"/></g>`,
+            flowAccent: (x,y) => `<path d="M ${x-12} ${y} Q ${x} ${y-10} ${x+12} ${y}" fill="none" stroke="#e879f9" stroke-width="1.5" opacity="0.5" class="epi-wave"/>`
+        },
+        autophagy: {
+            chainOverlay: (cx,cy,r,c) => `<g class="auto-cycle"><circle cx="${cx-r*0.42}" cy="${cy}" r="${r*0.38}" fill="${c}" opacity="0.22"/><circle cx="${cx+r*0.42}" cy="${cy}" r="${r*0.38}" fill="${c}" opacity="0.22"/><path d="M ${cx-r*0.05} ${cy-r*0.5} A ${r*0.5} ${r*0.5} 0 1 1 ${cx-r*0.05} ${cy+r*0.5}" fill="none" stroke="${c}" stroke-width="0.8" opacity="0.35"/></g>`,
+            flowAccent: (x,y) => `<g class="auto-cycle"><circle cx="${x-5}" cy="${y}" r="3" fill="#84cc16" opacity="0.4"/><circle cx="${x+5}" cy="${y}" r="3" fill="#84cc16" opacity="0.3"/></g>`
+        },
+        genomic: {
+            chainOverlay: (cx,cy,r,c) => `<g class="genomic-shield"><line x1="${cx-r}" y1="${cy-r*0.35}" x2="${cx+r}" y2="${cy+r*0.35}" stroke="${c}" stroke-width="1.4" opacity="0.45"/><line x1="${cx-r}" y1="${cy+r*0.35}" x2="${cx+r}" y2="${cy-r*0.35}" stroke="${c}" stroke-width="1.4" opacity="0.45"/><path d="M ${cx} ${cy-r*0.7} L ${cx+r*0.5} ${cy-r*0.2} L ${cx+r*0.35} ${cy+r*0.5} L ${cx-r*0.35} ${cy+r*0.5} L ${cx-r*0.5} ${cy-r*0.2} Z" fill="none" stroke="${c}" stroke-width="0.9" opacity="0.3"/></g>`,
+            flowAccent: (x,y) => `<g class="genomic-shield"><line x1="${x-8}" y1="${y-5}" x2="${x+8}" y2="${y+5}" stroke="#f97316" stroke-width="1.5" opacity="0.5"/><line x1="${x-8}" y1="${y+5}" x2="${x+8}" y2="${y-5}" stroke="#f97316" stroke-width="1.5" opacity="0.5"/></g>`
+        },
+        dysbiosis: {
+            chainOverlay: (cx,cy,r,c) => `<g class="dysbiosis-drift"><circle cx="${cx-r*0.38}" cy="${cy-r*0.22}" r="${r*0.28}" fill="${c}" opacity="0.28"/><circle cx="${cx+r*0.32}" cy="${cy+r*0.28}" r="${r*0.22}" fill="${c}" opacity="0.22"/><circle cx="${cx}" cy="${cy+r*0.35}" r="${r*0.18}" fill="${c}" opacity="0.18"/></g>`,
+            flowAccent: (x,y) => `<g class="dysbiosis-drift"><circle cx="${x-6}" cy="${y-3}" r="2.5" fill="#14b8a6" opacity="0.45"/><circle cx="${x+5}" cy="${y+4}" r="2" fill="#14b8a6" opacity="0.35"/><circle cx="${x}" cy="${y-6}" r="1.8" fill="#14b8a6" opacity="0.3"/></g>`
+        }
+    };
+
+    const LEGEND_SHAPES = {
+        mito: 'ellipse', telomere: 'capsule', inflammation: 'flame', stem: 'branch',
+        senescence: 'dashed-ring', proteostasis: 'diamond', communication: 'concentric',
+        nutrient: 'hex', epigenetic: 'wave', autophagy: 'twin-orb', genomic: 'cross', dysbiosis: 'cluster'
+    };
+
+    function hallmarkOverlay(prim, cx, cy, r, color) {
+        const m = SVG_MOTIFS[prim];
+        return m ? m.chainOverlay(cx, cy, r, color) : '';
+    }
+
+    function buildSynergyConstellation(peps, synergy, accent) {
+        const n = peps.length;
+        const cx = 350, cy = 120, orbitR = 90;
+        let svg = `<svg width="100%" height="240" viewBox="0 0 700 240" class="mt-4 constellation">`;
+        peps.forEach((pp, i) => {
+            const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+            const ox = cx + Math.cos(ang) * orbitR;
+            const oy = cy + Math.sin(ang) * orbitR * 0.65;
+            const rad = 22 + (pp.e / 8);
+            svg += `<g onclick="hideModal();showDetailModal('${pp.id}')" class="cursor-pointer flow-node">`;
+            svg += `<circle cx="${ox}" cy="${oy}" r="${rad+6}" fill="${pp.color}10" stroke="${pp.color}" stroke-width="1.5" opacity="0.5"/>`;
+            svg += `<circle cx="${ox}" cy="${oy}" r="${rad}" fill="${pp.color}33" stroke="${pp.color}" stroke-width="2.5"/>`;
+            svg += `<circle cx="${ox}" cy="${oy}" r="${rad*0.45}" fill="${pp.color}" opacity="0.55"/>`;
+            svg += `</g>`;
+            if (i < n - 1) {
+                const ang2 = ((i + 1) / n) * Math.PI * 2 - Math.PI / 2;
+                const ox2 = cx + Math.cos(ang2) * orbitR;
+                const oy2 = cy + Math.sin(ang2) * orbitR * 0.65;
+                const mx = (ox + ox2) / 2, my = (oy + oy2) / 2 - 18;
+                svg += `<path d="M ${ox} ${oy} Q ${mx} ${my} ${ox2} ${oy2}" fill="none" stroke="${accent}" stroke-width="2.5" opacity="0.45" class="synergy-bezier"/>`;
+            }
+            if (n > 2 && i === 0) {
+                const angL = ((n - 1) / n) * Math.PI * 2 - Math.PI / 2;
+                const oxL = cx + Math.cos(angL) * orbitR;
+                const oyL = cy + Math.sin(angL) * orbitR * 0.65;
+                svg += `<path d="M ${ox} ${oy} Q ${cx} ${cy-30} ${oxL} ${oyL}" fill="none" stroke="${accent}" stroke-width="1.8" opacity="0.3" class="synergy-bezier"/>`;
+            }
+        });
+        svg += `<circle cx="${cx}" cy="${cy}" r="18" fill="${accent}22" stroke="${accent}" stroke-width="2"/>`;
+        svg += `<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="${accent}" font-size="14" font-weight="700">${synergy}</text>`;
+        svg += `</svg>`;
+        return svg;
+    }
+
+    function buildBenefitCloud(benefits, color, e) {
+        const n = benefits.length;
+        let svg = `<svg width="100%" height="88" viewBox="0 0 320 88" class="benefit-cloud">`;
+        const cx = 160, cy = 44;
+        const positions = [];
+        benefits.forEach((b, i) => {
+            const ang = (i / n) * Math.PI * 2 - Math.PI / 2;
+            const dist = 24 + (e % 14) + (i % 2) * 4;
+            const x = cx + Math.cos(ang) * dist;
+            const y = cy + Math.sin(ang) * dist * 0.72;
+            const sz = 7 + (i % 3) * 3.5 + Math.floor(e / 22);
+            positions.push({x, y, sz});
+            if (i > 0) {
+                const prev = positions[i-1];
+                svg += `<line x1="${prev.x}" y1="${prev.y}" x2="${x}" y2="${y}" stroke="${color}" stroke-width="0.8" opacity="0.18" stroke-dasharray="3 2"/>`;
+            }
+            svg += `<circle cx="${x}" cy="${y}" r="${sz+3}" fill="none" stroke="${color}" stroke-width="0.6" opacity="0.2" class="benefit-orbit" style="animation-delay:${i*0.35}s"/>`;
+            svg += `<circle cx="${x}" cy="${y}" r="${sz}" fill="${color}" opacity="${0.38 + (i%3)*0.14}" class="benefit-orbit" style="animation-delay:${i*0.35}s"/>`;
+            svg += `<circle cx="${x}" cy="${y}" r="${sz*0.38}" fill="#0a0a0b" opacity="0.55"/>`;
+        });
+        if (n > 2) {
+            const last = positions[n-1], first = positions[0];
+            svg += `<line x1="${last.x}" y1="${last.y}" x2="${first.x}" y2="${first.y}" stroke="${color}" stroke-width="0.6" opacity="0.12" stroke-dasharray="2 3"/>`;
+        }
+        svg += `<circle cx="${cx}" cy="${cy}" r="10" fill="${color}" opacity="0.35"/><circle cx="${cx}" cy="${cy}" r="5" fill="#0a0a0b" opacity="0.6"/>`;
+        svg += `</svg>`;
+        return svg;
+    }
+
+    function renderLegendShape(k, hm, cnt) {
+        const sz = 9 + Math.min(13, cnt / 4);
+        const c = hm.color;
+        const shapes = {
+            capsule: `<div class="hallmark-legend-shape" style="width:${sz*1.6}px;height:${sz*0.7}px;background:${c};border-radius:2px;box-shadow:0 0 0 2px ${c}30"></div>`,
+            flame: `<div class="hallmark-legend-shape" style="width:0;height:0;border-left:${sz*0.4}px solid transparent;border-right:${sz*0.4}px solid transparent;border-bottom:${sz}px solid ${c};opacity:0.85"></div>`,
+            branch: `<div class="hallmark-legend-shape relative" style="width:${sz}px;height:${sz}px"><div style="position:absolute;bottom:0;left:50%;width:2px;height:${sz}px;background:${c};transform:translateX(-50%)"></div><div style="position:absolute;top:0;left:20%;width:${sz*0.5}px;height:2px;background:${c}"></div><div style="position:absolute;top:0;right:20%;width:${sz*0.5}px;height:2px;background:${c}"></div></div>`,
+            diamond: `<div class="hallmark-legend-shape" style="width:${sz}px;height:${sz}px;background:${c};transform:rotate(45deg);opacity:0.85"></div>`,
+            hex: `<div class="hallmark-legend-shape" style="width:${sz}px;height:${sz*0.9}px;background:${c};clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);opacity:0.85"></div>`,
+            'dashed-ring': `<div class="hallmark-legend-shape" style="width:${sz}px;height:${sz}px;border:2px dashed ${c};border-radius:50%;opacity:0.85"></div>`,
+            concentric: `<div class="hallmark-legend-shape relative" style="width:${sz}px;height:${sz}px"><div style="position:absolute;inset:0;border:2px solid ${c};border-radius:50%;opacity:0.5"></div><div style="position:absolute;inset:${sz*0.25}px;border:1.5px solid ${c};border-radius:50%;opacity:0.7"></div></div>`,
+            wave: `<div class="hallmark-legend-shape" style="width:${sz*1.4}px;height:${sz*0.5}px;border-bottom:3px solid ${c};border-radius:50%;opacity:0.85"></div>`,
+            'twin-orb': `<div class="flex gap-0.5"><div style="width:${sz*0.45}px;height:${sz*0.45}px;background:${c};border-radius:50%;opacity:0.6"></div><div style="width:${sz*0.45}px;height:${sz*0.45}px;background:${c};border-radius:50%;opacity:0.4"></div></div>`,
+            cross: `<div class="hallmark-legend-shape relative" style="width:${sz}px;height:${sz}px"><div style="position:absolute;top:50%;left:0;right:0;height:2px;background:${c};transform:translateY(-50%) rotate(25deg)"></div><div style="position:absolute;top:50%;left:0;right:0;height:2px;background:${c};transform:translateY(-50%) rotate(-25deg)"></div></div>`,
+            cluster: `<div class="flex"><div style="width:${sz*0.35}px;height:${sz*0.35}px;background:${c};border-radius:50%;margin:1px"></div><div style="width:${sz*0.3}px;height:${sz*0.3}px;background:${c};border-radius:50%;margin:1px;opacity:0.7"></div></div>`,
+            ellipse: `<div class="hallmark-legend-shape" style="width:${sz*1.3}px;height:${sz*0.55}px;background:${c};border-radius:50%;opacity:0.85"></div>`
+        };
+        return shapes[LEGEND_SHAPES[k] || 'ellipse'] || shapes.ellipse;
+    }
+
+    // ============================================================
+    // RENDERERS
+    // ============================================================
+
+    function createMiniMolecule(p) {
+        const r = Math.min(18, 9 + p.seqDots);
+        let svg = `<svg width="56" height="56" class="mini-molecule" viewBox="0 0 56 56">`;
+        // Outer faint halo inspired by galaxy/constellation refs
+        svg += `<circle cx="28" cy="28" r="${r+8}" fill="none" stroke="${p.color}" stroke-opacity="0.06" stroke-width="7"/>`;
+        svg += `<circle cx="28" cy="28" r="${r+2}" fill="none" stroke="${p.color}" stroke-opacity="0.18" stroke-width="2"/>`;
+        // Backbone path for premium chain look (ref 1 style)
+        const step = (Math.PI*2) / Math.max(3,p.seqDots);
+        let pathD = '';
+        for (let i=0; i < Math.max(3,p.seqDots); i++) {
+            const x = 28 + Math.cos(step*i) * (r-1);
+            const y = 28 + Math.sin(step*i) * (r-1);
+            if (i===0) pathD += `M ${x} ${y}`; else pathD += ` Q ${28+Math.cos(step*(i-0.5))*(r-3)} ${28+Math.sin(step*(i-0.5))*(r-3)} ${x} ${y}`;
+            const rad = (p.id.includes('ghk') && i===1) ? 5.2 : 3.8 + (i%3)*0.6;
+            const op = 0.65 + (i%2)*0.22;
+            // Special Cu accent for ghk-cu
+            const fillC = (p.id==='ghk-cu' && i===1) ? '#f59e0b' : p.color;
+            svg += `<circle cx="${x}" cy="${y}" r="${rad}" fill="${fillC}" opacity="${op}"/>`;
+            svg += `<circle cx="${x}" cy="${y}" r="${rad*0.45}" fill="#052e16" opacity="0.6"/>`;
+            if (i>0) {
+                const px = 28 + Math.cos(step*(i-1)) * (r-1);
+                const py = 28 + Math.sin(step*(i-1)) * (r-1);
+                svg += `<line x1="${px}" y1="${py}" x2="${x}" y2="${y}" stroke="${p.color}" stroke-width="1.6" opacity="0.55"/>`;
+            }
+        }
+        const prim = p.h[0] || 'communication';
+        svg += hallmarkOverlay(prim, 28, 28, r, p.color);
+        svg += `</svg>`;
+        return svg;
+    }
+
+    function createRadialEvidence(e) {
+        const pct = Math.min(100, Math.max(40, e));
+        const off = 126 - (126 * (pct / 100));
+        const cellOff = 88 - (88 * Math.min(1, pct / 70));
+        const animalOff = 66 - (66 * Math.min(1, pct / 85));
+        const humanOff = 44 - (44 * Math.min(1, pct / 95));
+        return `<svg width="50" height="50" viewBox="0 0 50 50" class="evidence-glow">
+            <circle cx="25" cy="25" r="23" fill="none" stroke="#10b981" stroke-width="0.5" opacity="0.15"/>
+            <circle cx="25" cy="25" r="21" fill="none" stroke="#18181b" stroke-width="6"/>
+            <circle cx="25" cy="25" r="21" fill="none" stroke="#10b981" stroke-width="6" stroke-dasharray="132" stroke-dashoffset="${off}" stroke-linecap="round" transform="rotate(-90 25 25)" class="evidence-arc tier-arc"/>
+            <circle cx="25" cy="25" r="17" fill="none" stroke="#34d399" stroke-width="2.2" stroke-dasharray="107" stroke-dashoffset="${cellOff}" stroke-linecap="round" transform="rotate(-90 25 25)" opacity="0.6" class="tier-arc"/>
+            <circle cx="25" cy="25" r="13" fill="none" stroke="#6ee7b7" stroke-width="1.8" stroke-dasharray="82" stroke-dashoffset="${animalOff}" stroke-linecap="round" transform="rotate(-90 25 25)" opacity="0.48" class="tier-arc"/>
+            <circle cx="25" cy="25" r="9" fill="none" stroke="#a7f3d0" stroke-width="1.2" stroke-dasharray="56" stroke-dashoffset="${humanOff}" stroke-linecap="round" transform="rotate(-90 25 25)" opacity="0.38" class="tier-arc"/>
+            <circle cx="25" cy="25" r="4" fill="#10b981" opacity="0.2"/>
+            <text x="25" y="29" text-anchor="middle" fill="#fff" font-size="12" font-weight="700">${e}</text>
+        </svg>`;
+    }
+
+    function createHallmarkBadges(hs) {
+        return hs.map(h => {
+            const hm = HALLMARKS[h] || {color:'#64748b', label:h, icon:'○'};
+            return `<div class="inline-flex items-center gap-1 px-2.5 py-px rounded-2xl text-[10px]" style="background:${hm.color}15; color:${hm.color}; border:1px solid ${hm.color}30;">${hm.icon} ${hm.label.split(' ')[0]}</div>`;
+        }).join('');
+    }
+
+    function renderHallmarkGrid() {
+        const container = document.getElementById('hallmark-grid');
+        container.innerHTML = '';
+        Object.keys(HALLMARKS).forEach(key => {
+            const hm = HALLMARKS[key];
+            const count = PEPTIDES.filter(p => p.h.includes(key)).length;
+            const el = document.createElement('div');
+            el.className = `hallmark-chip cursor-pointer visual-card border border-white/10 hover:border-white/30 rounded-3xl p-4 flex items-center gap-3`;
+            el.innerHTML = `
+                <div class="w-12 h-12 flex-none rounded-2xl flex items-center justify-center text-4xl" style="background:${hm.color}18; color:${hm.color}; border:1px solid ${hm.color}30;">${hm.icon}</div>
+                <div class="flex-1">
+                    <div class="font-semibold text-[15px] tracking-tight">${hm.label}</div>
+                    <div class="mt-2 h-1.5 bg-zinc-800 rounded overflow-hidden"><div class="h-1.5 rounded" style="width:${Math.min(100, count*3)}%; background:${hm.color};"></div></div>
+                    <div class="text-[9px] mt-0.5 text-white/40 font-mono">${count} PROFILES</div>
+                </div>
+            `;
+            el.onclick = () => filterHallmark(key, el);
+            container.appendChild(el);
+        });
+    }
+
+    function renderPeptideGrid(filtered = PEPTIDES) {
+        const grid = document.getElementById('peptide-grid');
+        grid.innerHTML = '';
+        filtered.forEach(p => {
+            const card = document.createElement('div');
+            card.className = `pept-card ad-slick bg-zinc-900 border border-emerald-900/30 hover:border-emerald-400/60 cursor-pointer rounded-3xl p-5`;
+            card.dataset.hallmarks = p.h.join(' ');
+            card.dataset.id = p.id;
+
+            const mini = createMiniMolecule(p);
+            const rad = createRadialEvidence(p.e);
+
+            // Minimal text: name + molecule/gauge + hallmark dots
+            const dots = p.h.map(hk => { const hm = HALLMARKS[hk]; return hm ? `<span style="width:6px;height:6px;background:${hm.color};border-radius:50%;display:inline-block;margin:1px 1px;"></span>` : ''; }).join('');
+            // tiny aa bar + formats vial count
+            const aaBar = `<div class="h-px bg-white/10 mt-1.5"><div class="h-px" style="width:${Math.min(100, Math.max(12, p.aa / 3.5))}%;background:${p.color}55"></div></div>`;
+            const keyFact = p.seq ? p.seq.split('-').slice(0,2).join('-') + '...' : (p.cas ? p.cas : '');
+            card.innerHTML = `
+                <div class="flex gap-3 items-center">
+                    <div class="flex-none">${mini}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between">
+                            <div class="font-medium text-sm tracking-tight truncate">${p.n}</div>
+                            <div>${rad}</div>
+                        </div>
+                        <div class="mt-1 text-[9px] text-white/40 font-mono truncate">${p.cas || keyFact}</div>
+                        <div class="mt-1.5 flex items-center justify-between">
+                            <div class="flex items-center gap-px">${dots}</div>
+                            <div class="flex items-center gap-1 text-[9px] text-white/25 font-mono"><span>${p.aa}</span><span class="opacity-40">AA</span></div>
+                        </div>
+                        ${aaBar}
+                    </div>
+                </div>
+            `;
+            card.onclick = () => showDetailModal(p.id);
+            grid.appendChild(card);
+        });
+    }
+
+    function renderStacks() {
+        const c = document.getElementById('stack-grid');
+        c.innerHTML = '';
+        STACKS.forEach(s => {
+            const div = document.createElement('div');
+            div.className = `ad-slick cursor-pointer visual-card border border-white/10 hover:border-emerald-500/40 rounded-3xl p-5`;
+            // Badges - colored dots only
+            const pepDots = s.peps.map(id => {
+                const pp = PEPTIDES.find(x => x.id === id);
+                return pp ? `<span style="display:inline-block;width:11px;height:11px;border-radius:999px;background:${pp.color};margin:0 2px;opacity:0.85"></span>` : '';
+            }).join('');
+
+            const stackColor = (HALLMARKS[s.hs[0]] || {}).color || '#10b981';
+            const nPeps = s.peps.length;
+            let sv = `<svg width="130" height="40" viewBox="0 0 130 40">`;
+            const positions = [];
+            s.peps.forEach((pid, i) => {
+                const pp = PEPTIDES.find(x => x.id === pid);
+                const cx = 16 + i * (98 / Math.max(1, nPeps - 1));
+                const rad = pp ? 5.5 + (pp.e / 20) : 6;
+                positions.push({cx, rad, pp});
+                sv += `<circle cx="${cx}" cy="20" r="${rad+4}" fill="${pp ? pp.color : stackColor}" opacity="0.08"/>`;
+                sv += `<circle cx="${cx}" cy="20" r="${rad}" fill="${pp ? pp.color : stackColor}" opacity="0.75"/>`;
+                sv += `<circle cx="${cx}" cy="20" r="${rad*0.4}" fill="#0a0a0b" opacity="0.5"/>`;
+                if (i < nPeps - 1) {
+                    const cx2 = 16 + (i + 1) * (98 / Math.max(1, nPeps - 1));
+                    const rad2 = positions[i+1] ? positions[i+1].rad : 6;
+                    sv += `<path d="M ${cx + rad} 20 Q ${(cx + cx2) / 2} 6 ${cx2 - rad2} 20" fill="none" stroke="${stackColor}" stroke-width="2" opacity="0.45" class="synergy-bezier"/>`;
+                    if (nPeps > 2 && i === 0) {
+                        const lastCx = 16 + (nPeps - 1) * (98 / Math.max(1, nPeps - 1));
+                        sv += `<path d="M ${cx} 20 Q 65 34 ${lastCx} 20" fill="none" stroke="${stackColor}" stroke-width="1" opacity="0.2" class="synergy-bezier"/>`;
+                    }
+                }
+            });
+            sv += `<circle cx="65" cy="20" r="3" fill="${stackColor}" opacity="0.35"/>`;
+            sv += `</svg>`;
+
+            div.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <div>
+                        <div class="text-xs text-emerald-400/70 tracking-widest">${s.visual}</div>
+                        <div class="font-semibold text-lg tracking-[-0.3px] mt-0.5">${s.t}</div>
+                    </div>
+                    <div class="text-right"><span class="font-mono text-xl text-emerald-400">${s.synergy}</span></div>
+                </div>
+                <div class="mt-3 flex items-center justify-between">
+                    <div class="flex items-center">${pepDots}</div>
+                    ${sv}
+                </div>
+            `;
+            div.onclick = () => activateStack(s.id);
+            c.appendChild(div);
+        });
+    }
+
+    function renderResearchOrbs() {
+        const cont = document.getElementById('research-orbs');
+        if (!cont) return;
+        cont.innerHTML = '';
+        const keys = Object.keys(HALLMARKS);
+        keys.forEach(key => {
+            const hm = HALLMARKS[key];
+            const related = PEPTIDES.filter(p => p.h.includes(key));
+            const aggE = Math.round(related.reduce((a,p)=>a + p.e, 0) / Math.max(1,related.length));
+            const sz = Math.max(48, Math.min(82, 48 + related.length * 2.5));
+            const off = 188 - (188 * (aggE/100));
+            const el = document.createElement('div');
+            el.className = `cursor-pointer text-center group`;
+            el.innerHTML = `
+                <div class="relative inline-block" style="width:${sz}px;height:${sz}px">
+                    <svg width="${sz}" height="${sz}" viewBox="0 0 82 82" class="orb-galaxy">
+                        <circle cx="41" cy="41" r="33" fill="none" stroke="#18181b" stroke-width="9"/>
+                        <circle cx="41" cy="41" r="33" fill="none" stroke="${hm.color}" stroke-width="8.5" stroke-dasharray="207" stroke-dashoffset="${off * 1.1}" stroke-linecap="round" transform="rotate(-92 41 41)"/>
+                        <circle cx="41" cy="41" r="19" fill="none" stroke="#27272a" stroke-width="4"/>
+                        <circle cx="41" cy="41" r="19" fill="none" stroke="${hm.color}" stroke-width="3.5" stroke-dasharray="119" stroke-dashoffset="${off*0.6}" opacity="0.65" transform="rotate(-92 41 41)"/>
+                        <circle cx="41" cy="41" r="7" fill="${hm.color}" opacity="0.3"/>
+                    </svg>
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <span class="font-mono text-xl" style="color:${hm.color}">${aggE}</span>
+                    </div>
+                </div>
+                <div class="mt-1"><span style="color:${hm.color};font-size:10px;opacity:0.85">${hm.icon}</span></div>
+            `;
+            el.onclick = () => filterHallmark(key);
+            cont.appendChild(el);
+        });
+    }
+
+    function renderVisualLegend() {
+        const c = document.getElementById('legend');
+        if (!c) return;
+        c.innerHTML = '';
+        const keys = Object.keys(HALLMARKS).slice(0,8);
+        keys.forEach(k => {
+            const hm = HALLMARKS[k];
+            const cnt = PEPTIDES.filter(p=>p.h.includes(k)).length;
+            const sz = 9 + Math.min(13, cnt/4);
+            const d = document.createElement('div');
+            d.className = `flex items-center gap-1.5 cursor-pointer`;
+            d.innerHTML = `
+                ${renderLegendShape(k, hm, cnt)}
+                <div style="width:${Math.min(5,2+cnt/8)}px;height:${Math.min(5,2+cnt/8)}px;background:${hm.color}55;border-radius:50%"></div>
+                <div style="width:3px;height:3px;background:${hm.color}30;border-radius:50%"></div>
+            `;
+            d.onclick = () => filterHallmark(k);
+            c.appendChild(d);
+        });
+    }
+
+    function buildBigMap() {
+        const svg = document.getElementById('big-map');
+        svg.innerHTML = '';
+        const w = 1080, h = 460;
+        const cx = w/2, cy = h/2 + 10;
+
+        // Background faint grid + subtle radial for galaxy feel
+        svg.innerHTML += `<rect x="0" y="0" width="${w}" height="${h}" fill="#111113"/>`;
+        for (let i = -4; i < 5; i++) {
+            svg.innerHTML += `<line x1="0" y1="${cy + i*36}" x2="${w}" y2="${cy + i*36}" stroke="#18181b" stroke-width="1"/>`;
+        }
+        svg.innerHTML += `<circle cx="${cx}" cy="${cy}" r="178" fill="none" stroke="#1f2937" stroke-width="1" opacity="0.5"/>`;
+
+        // Draw hallmark nodes positioned radially
+        const keys = Object.keys(HALLMARKS);
+        keys.forEach((k, idx) => {
+            const ang = (idx / keys.length) * Math.PI * 2;
+            const r = 148;
+            const hx = cx + Math.cos(ang) * r;
+            const hy = cy + Math.sin(ang) * r * 0.72;
+            const hm = HALLMARKS[k];
+
+            // Node circle + outer ring
+            svg.innerHTML += `<circle cx="${hx}" cy="${hy}" r="31" fill="${hm.color}08" stroke="${hm.color}" stroke-width="2.5" class="node" onclick="filterHallmark('${k}')"/>`;
+            svg.innerHTML += `<circle cx="${hx}" cy="${hy}" r="23" fill="none" stroke="${hm.color}" stroke-width="1" opacity="0.3"/>`;
+            svg.innerHTML += `<text x="${hx}" y="${hy + 5}" text-anchor="middle" fill="${hm.color}" font-size="19">${hm.icon}</text>`;
+            svg.innerHTML += `<text x="${hx}" y="${hy + 42}" text-anchor="middle" fill="#a1a1aa" font-size="7.5" letter-spacing="0.5">${hm.label.split(' ')[0].toUpperCase()}</text>`;
+
+            // Peptide satellites around hallmark - sized + layered
+            const related = PEPTIDES.filter(p => p.h.includes(k)).slice(0,5);
+            related.forEach((p, j) => {
+                const subAng = ang + (j-2) * 0.24;
+                const dist = 58 + (p.e-60) / 3.1;
+                const px = hx + Math.cos(subAng) * dist;
+                const py = hy + Math.sin(subAng) * dist * 0.78;
+                const size = 3.4 + Math.max(0, (p.e - 62) / 26);
+                svg.innerHTML += `<circle cx="${px}" cy="${py}" r="${size}" fill="${p.color}" opacity="0.82" onclick="showDetailModal('${p.id}')" class="cursor-pointer"/>`;
+                if (p.e > 88) svg.innerHTML += `<circle cx="${px}" cy="${py}" r="${size+2.5}" fill="none" stroke="${p.color}" stroke-width="0.8" opacity="0.3"/>`;
+            });
+        });
+
+        // Central "root cause" visual + glow
+        svg.innerHTML += `<circle cx="${cx}" cy="${cy}" r="23" fill="#10b981" opacity="0.07"/><circle cx="${cx}" cy="${cy}" r="13" fill="#10b981" opacity="0.85"/>`;
+        svg.innerHTML += `<circle cx="${cx}" cy="${cy}" r="6" fill="#052e16"/>`;
+        svg.innerHTML += `<text x="${cx}" y="${cy+4}" text-anchor="middle" fill="#052e16" font-size="8" font-weight="800" letter-spacing="1">ROOT</text>`;
+    }
+
+    // ============================================================
+    // DETAIL MODAL — EVERY DATA POINT IS A VISUAL
+    // ============================================================
+    function showDetailModal(id) {
+        const p = PEPTIDES.find(x => x.id === id);
+        if (!p) return;
+        const modal = document.getElementById('modal');
+        const content = document.getElementById('modal-content');
+
+        // Full molecule chain SVG
+        const molSVG = buildFullMoleculeSVG(p);
+
+        // Hallmark constellation
+        let hVis = '';
+        p.h.forEach(hk => {
+            const hm = HALLMARKS[hk];
+            hVis += `<div onclick="filterHallmark('${hk}');hideModal()" class="cursor-pointer px-4 py-2 rounded-2xl flex items-center gap-2" style="background:${hm.color}15;border:1px solid ${hm.color}35"><span style="font-size:19px;color:${hm.color}">${hm.icon}</span><span style="font-size:11px;color:${hm.color}">${hm.label}</span></div>`;
+        });
+
+        // Mechanism flow as connected SVG
+        const mech = buildMechanismFlow(p);
+
+        const benefitCloud = buildBenefitCloud(p.benefitsVisual, p.color, p.e);
+        const benOrbs = p.benefitsVisual.map((b,i) => {
+            const size = 14 + (i%3)*4;
+            return `<div onclick="this.style.transform='scale(1.15)'" class="info-orb inline-flex items-center justify-center rounded-full mx-1" style="width:${size+14}px;height:${size+14}px;background:${p.color}20;border:2px solid ${p.color}50"><i class="fa-solid fa-${b==='skin'||b==='hair'?'magic':b==='energy'?'bolt':b==='gut'?'heart':'flask'}" style="font-size:${size-2}px;color:${p.color}"></i></div>`;
+        }).join('');
+
+        // Evidence bar + concentric
+        const evSVG = `<svg width="120" height="120" viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#27272a" stroke-width="14"/><circle cx="60" cy="60" r="52" fill="none" stroke="${p.color}" stroke-width="14" stroke-dasharray="326" stroke-dashoffset="${326 - 3.26 * p.e}" stroke-linecap="round" transform="rotate(-90 60 60)"/><text x="60" y="66" text-anchor="middle" fill="#fff" font-size="27" font-weight="700">${p.e}</text><text x="60" y="82" text-anchor="middle" fill="#10b981" font-size="9">EVIDENCE</text></svg>`;
+
+        // Formats as vials
+        const vials = Array.from({length: p.formats}).map((_,i) => `<svg width="26" height="34" class="mx-1"><rect x="4" y="4" width="18" height="26" rx="3" fill="#18181b" stroke="${p.color}" stroke-width="1.5"/><rect x="7" y="1" width="12" height="5" rx="1" fill="${p.color}" opacity="0.5"/></svg>`).join('');
+
+        // Synergy nodes for stacks
+        let stackVis = '';
+        p.stackIds.forEach(sid => {
+            const st = STACKS.find(x=>x.id===sid);
+            if (st) stackVis += `<div class="px-3 py-1 rounded-xl inline-block text-xs" style="background:#10b98115;color:#10b981;border:1px solid #10b98130" onclick="activateStack('${sid}');hideModal()">${st.t}</div>`;
+        });
+
+        // Expounded sections from structures (no tables/text walls)
+        const relVisual = buildHallmarkRelevanceVisual(p);
+        const tierVisual = buildEvidenceTierVisual(p);
+        const researchCloud = buildResearchAreasCloud(p, p.benefitsVisual);
+        const protocolVis = buildProtocolTimeline(p);
+        const relatedVis = buildRelatedVisuals(p);
+
+        content.innerHTML = `
+            <div class="p-6 md:p-9">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <div class="flex items-center gap-x-3">
+                            <div class="text-5xl font-semibold tracking-[-2.5px]">${p.n}</div>
+                            <div style="color:${p.color}" class="text-xs mt-3 font-mono">${p.aa}AA / ${p.mw}</div>
+                        </div>
+                    </div>
+                    <button onclick="hideModal()" class="text-4xl leading-none text-white/40 hover:text-white/70">×</button>
+                </div>
+
+                <div class="mt-4 mb-3 flex justify-center">${molSVG}</div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+                    <div class="md:col-span-5">
+                        <div class="flex flex-wrap gap-1.5">${hVis}</div>
+                    </div>
+                    <div class="md:col-span-4 flex items-center gap-4">
+                        <div>${evSVG}</div>
+                        <div class="text-xs text-white/50">EVIDENCE<br><span class="text-emerald-400 font-mono">${p.e}</span></div>
+                    </div>
+                    <div class="md:col-span-3">
+                        <div class="flex flex-wrap items-center">${vials}</div>
+                        <div class="mt-2 flex gap-2 text-[9px]">
+                            <div class="px-2 py-px rounded bg-white/5 border border-white/10 font-mono" style="color:${p.color}">${p.cas || '—'}</div>
+                            <div class="px-2 py-px rounded bg-white/5 border border-white/10 text-white/40 font-mono">${p.mw} MW</div>
+                        </div>
+                    </div>
+                </div>
+
+                ${p.seq ? `<div class="mt-4"><div class="text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-1">SEQUENCE</div><div class="font-mono text-xs bg-zinc-900 p-2 rounded border border-white/10">${p.seq}</div></div>` : ''}
+
+                ${p.mech ? `<div class="mt-3"><div class="text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-1">MECHANISM</div><div class="text-sm text-white/80">${p.mech}</div></div>` : ''}
+
+                ${p.evidenceBreak ? `<div class="mt-3"><div class="text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-1">EVIDENCE BY TIER</div><div class="flex gap-2 text-xs"><div>Cell: <span class="font-mono" style="color:#10b981">${p.evidenceBreak.cell}</span></div><div>Animal: <span class="font-mono" style="color:#10b981">${p.evidenceBreak.animal}</span></div><div>Human: <span class="font-mono" style="color:#10b981">${p.evidenceBreak.human}</span></div></div></div>` : ''}
+
+                <div class="mt-6">${mech}</div>
+
+                <!-- Product Dashboard sections (Hallmarks Relevance, Evidence Tiers, Research Areas, Protocol, Related) -->
+                <div class="mt-7 pt-5 border-t border-white/10">
+                    <div class="text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-2">HALLMARK RELEVANCE MAP</div>
+                    <div class="flex justify-center">${relVisual}</div>
+                </div>
+
+                <div class="mt-6 grid md:grid-cols-2 gap-6">
+                    <div>
+                        <div class="text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-2">EVIDENCE TIERS</div>
+                        <div class="flex justify-center">${tierVisual}</div>
+                    </div>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-2">RESEARCH AREAS</div>
+                        ${researchCloud}
+                        <div class="mt-3 text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-1">PROTOCOL</div>
+                        <div class="flex justify-center">${protocolVis}</div>
+                    </div>
+                </div>
+
+                <div class="mt-5">
+                    <div class="text-[10px] uppercase tracking-[1.5px] text-emerald-400/70 mb-2 text-center">RELATED (click to explore)</div>
+                    ${relatedVis}
+                </div>
+
+                <div class="mt-5 flex justify-center">${benefitCloud}</div>
+                <div class="mt-3 flex flex-wrap gap-2 justify-center">${benOrbs}</div>
+
+                <div class="mt-5 flex flex-wrap gap-1 justify-center">${stackVis || ''}</div>
+
+                <div class="mt-7 flex gap-3">
+                    <button onclick="requestInquiry('${p.n}')" class="flex-1 py-3.5 bg-emerald-500 hover:bg-emerald-600 rounded-3xl text-sm font-semibold">REQUEST SAMPLE</button>
+                    <button onclick="requestInquiry('${p.n} CUSTOM')" class="flex-1 py-3.5 border border-white/25 hover:bg-white/5 rounded-3xl text-sm font-semibold">CUSTOM</button>
+                </div>
+            </div>
+        `;
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function buildFullMoleculeSVG(p) {
+        const nDots = Math.max(5, Math.min(14, p.seqDots + 3));
+        let s = `<svg width="100%" height="108" viewBox="0 0 520 108" class="molecule-chain">`;
+        s += `<defs>
+            <linearGradient id="mg${p.id}" x1="0%" y1="30%" x2="100%" y2="70%">
+                <stop offset="0%" stop-color="${p.color}"/><stop offset="50%" stop-color="#34d399"/><stop offset="100%" stop-color="${p.color}"/>
+            </linearGradient>
+            <filter id="glow${p.id}" x="-50%" y="-50%" width="200%" height="200%">
+                <feGaussianBlur in="SourceGraphic" stdDeviation="2.5" result="blur"/>
+                <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+        </defs>`;
+        // faint constellation bg lines
+        s += `<g opacity="0.12">`;
+        for (let k=0; k<5; k++) {
+            s += `<line x1="${30+k*90}" y1="${20+k%2*8}" x2="${90+k*70}" y2="${88-k%3*10}" stroke="#fff" stroke-width="0.6"/>`;
+        }
+        s += `</g>`;
+        const startX = 32;
+        const spacing = Math.floor(440 / (nDots-1));
+        let prevX=0, prevY=0;
+        for (let i = 0; i < nDots; i++) {
+            const x = startX + i * spacing;
+            const y = 54 + Math.sin(i * 2.2 + (p.seqDots%3)) * (i % 2 === 0 ? 13 : -11);
+            const rad = (p.id==='ghk-cu' && i===1) ? 11 : 8.5 + ((i+1)%3)*1.1;
+            const fillMain = (p.id==='ghk-cu' && i===1) ? '#f59e0b' : `url(#mg${p.id})`;
+            // backbone connector first
+            if (i>0) {
+                s += `<path d="M ${prevX+rad*0.6} ${prevY} Q ${(prevX+x)/2} ${ (prevY+y)/2 + (i%2?-6:6) } ${x-rad*0.65} ${y}" fill="none" stroke="${p.color}" stroke-width="3.5" opacity="0.45" filter="url(#glow${p.id})"/>`;
+            }
+            // main node orb
+            s += `<circle cx="${x}" cy="${y}" r="${rad}" fill="${fillMain}" opacity="0.92" filter="url(#glow${p.id})"/>`;
+            s += `<circle cx="${x}" cy="${y}" r="${rad*0.55}" fill="#0a0a0b" opacity="0.75"/>`;
+            // inner detail like ref image atom rings
+            s += `<circle cx="${x}" cy="${y}" r="${rad*0.32}" fill="none" stroke="#fff" stroke-width="0.8" opacity="0.3"/>`;
+            if (p.id==='ghk-cu' && i===1) {
+                s += `<text x="${x}" y="${y+3}" text-anchor="middle" fill="#fff" font-size="8" font-weight="700">Cu</text>`;
+            }
+            prevX = x; prevY = y;
+        }
+        const prim = p.h[0] || 'communication';
+        s += hallmarkOverlay(prim, 260, 54, 14, p.color);
+        s += `</svg>`;
+        return s;
+    }
+
+    function buildMechanismFlow(p) {
+        // Mechanism flows. Hallmark-aware node shapes & accents
+        let s = `<svg width="100%" height="74" viewBox="0 0 820 74" class="max-w-full">`;
+        const prim = p.h[0] || 'communication';
+        const accent = (HALLMARKS[prim] || {}).color || p.color;
+        // Background faint pathway
+        s += `<path d="M60 37 Q 220 18 400 37 Q 590 56 760 37" fill="none" stroke="#111113" stroke-width="11" opacity="0.9"/>`;
+        const nodes = [
+            {x:70, shape:'circle', label:'SIG', c:p.color, r:13},
+            {x:230, shape:'rect', label:'RCVR', c:'#64748b', r:11},
+            {x:400, shape:'hex', label:'PATH', c:'#10b981', r:13},
+            {x:570, shape:'circle', label:'ACT', c:'#a78bfa', r:12},
+            {x:740, shape:'orbit', label:'HALL', c:accent, r:14}
+        ];
+        nodes.forEach((nd, i) => {
+            const y = 37;
+            if (nd.shape === 'circle') {
+                s += `<circle cx="${nd.x}" cy="${y}" r="${nd.r}" fill="#18181b" stroke="${nd.c}" stroke-width="2.2"/>`;
+                s += `<circle cx="${nd.x}" cy="${y}" r="${nd.r*0.5}" fill="${nd.c}" opacity="0.5"/>`;
+            } else if (nd.shape === 'rect') {
+                s += `<rect x="${nd.x-14}" y="${y-11}" width="28" height="22" rx="4" fill="#18181b" stroke="${nd.c}" stroke-width="2"/>`;
+            } else if (nd.shape === 'hex') {
+                s += `<polygon points="${nd.x-12},${y-11} ${nd.x+12},${y-11} ${nd.x+16},${y} ${nd.x+12},${y+11} ${nd.x-12},${y+11} ${nd.x-16},${y}" fill="#18181b" stroke="${nd.c}" stroke-width="2"/>`;
+            } else {
+                s += `<circle cx="${nd.x}" cy="${y}" r="${nd.r}" fill="#18181b" stroke="${nd.c}" stroke-width="2.2"/>`;
+                s += `<circle cx="${nd.x}" cy="${y}" r="${nd.r+5}" fill="none" stroke="${nd.c}" stroke-width="1" opacity="0.35"/>`;
+            }
+            if (i < nodes.length-1) {
+                const nx = nodes[i+1].x;
+                s += `<line x1="${nd.x+16}" y1="${y}" x2="${nx-17}" y2="${y}" stroke="#10b981" stroke-width="2.8" opacity="0.45"/>`;
+                s += `<circle cx="${(nd.x+nx)/2}" cy="${y}" r="2.5" fill="#10b981" opacity="0.7"/>`;
+            }
+        });
+        const motif = SVG_MOTIFS[prim];
+        nodes.forEach((nd, i) => {
+            if (motif && motif.flowAccent && i > 0) s += motif.flowAccent(nd.x, nd.y);
+            if (i < nodes.length - 1) {
+                const nx = nodes[i+1].x;
+                s += `<path d="M ${nd.x+18} ${nd.y} Q ${(nd.x+nx)/2} ${nd.y + (i%2?-14:14)} ${nx-18} ${nd.y}" fill="none" stroke="${accent}" stroke-width="1.2" opacity="0.22" class="synergy-bezier"/>`;
+            }
+        });
+        if (motif && motif.chainOverlay) {
+            s += motif.chainOverlay(740, 37, 10, accent);
+        }
+        s += `</svg>`;
+        return s;
+    }
+
+    // ============================================================
+    // TRANSLATIONS FROM SAMPLES (GHK/Epitalon/MOTS-c etc.)
+    // Hallmarks table → sized relevance orbs + constellation (High/Med/Low intensity)
+    // Evidence tables → layered tier gauges (Cell/Animal/Human)
+    // Research Areas → icon/orb cloud
+    // Protocol notes → arc timeline
+    // Related → connected thumbnail nodes
+    // ============================================================
+
+    function buildHallmarkRelevanceVisual(p) {
+        const hs = p.h || [];
+        let s = `<svg width="100%" height="92" viewBox="0 0 620 92">`;
+        // Central peptide node
+        s += `<circle cx="310" cy="46" r="11" fill="${p.color}" opacity="0.9"/>`;
+        s += `<circle cx="310" cy="46" r="5" fill="#0a0a0b"/>`;
+        const n = hs.length;
+        hs.forEach((hk, i) => {
+            const hm = HALLMARKS[hk] || {color: '#64748b', label: hk, icon: '○'};
+            const ang = (i / Math.max(1,n)) * Math.PI * 2 - Math.PI/2;
+            const dist = 95 + (i % 2) * 12;
+            const x = 310 + Math.cos(ang) * dist;
+            const y = 46 + Math.sin(ang) * (dist * 0.65);
+            // Size by "relevance": first 3 High (larger), rest Med
+            const isHigh = i < 3;
+            const r = isHigh ? 17 : 11;
+            const op = isHigh ? 0.95 : 0.65;
+            s += `<g class="rel-orb" onclick="filterHallmark('${hk}')">`;
+            s += `<line x1="310" y1="46" x2="${x}" y2="${y}" stroke="${hm.color}" stroke-width="1.5" opacity="0.35"/>`;
+            s += `<circle cx="${x}" cy="${y}" r="${r}" fill="${hm.color}" opacity="${op}"/>`;
+            s += `<circle cx="${x}" cy="${y}" r="${r*0.55}" fill="#111113" opacity="0.6"/>`;
+            s += `<text x="${x}" y="${y+4}" text-anchor="middle" fill="#fff" font-size="13">${hm.icon}</text>`;
+            s += `</g>`;
+        });
+        s += `</svg>`;
+        return s;
+    }
+
+    function buildEvidenceTierVisual(p) {
+        const e = p.e || 75;
+        const cell = Math.min(100, Math.round(e * 1.05));
+        const animal = Math.min(95, Math.round(e * 0.92));
+        const human = Math.min(85, Math.round(e * 0.65));
+        let s = `<svg width="100%" height="110" viewBox="0 0 520 110">`;
+        // Concentric inspired by ref: top extensive green, mid purple, bottom limited amber
+        // Cell layer (top)
+        s += `<g><circle cx="260" cy="38" r="32" fill="none" stroke="#10b981" stroke-width="11" opacity="0.15"/><circle cx="260" cy="38" r="32" fill="none" stroke="#10b981" stroke-width="9" stroke-dasharray="201" stroke-dashoffset="${201 - 2.01*cell}" class="tier-arc" stroke-linecap="round" transform="rotate(-90 260 38)"/><text x="260" y="42" text-anchor="middle" fill="#10b981" font-size="11" font-weight="600">CELL ${cell}</text></g>`;
+        // Animal
+        s += `<g><circle cx="260" cy="70" r="26" fill="none" stroke="#a78bfa" stroke-width="9" opacity="0.15"/><circle cx="260" cy="70" r="26" fill="none" stroke="#a78bfa" stroke-width="7" stroke-dasharray="163" stroke-dashoffset="${163 - 1.63*animal}" class="tier-arc" stroke-linecap="round" transform="rotate(-90 260 70)"/><text x="260" y="74" text-anchor="middle" fill="#a78bfa" font-size="10" font-weight="600">ANIMAL ${animal}</text></g>`;
+        // Human
+        s += `<g><circle cx="260" cy="98" r="18" fill="none" stroke="#f59e0b" stroke-width="7" opacity="0.15"/><circle cx="260" cy="98" r="18" fill="none" stroke="#f59e0b" stroke-width="5" stroke-dasharray="113" stroke-dashoffset="${113 - 1.13*human}" class="tier-arc" stroke-linecap="round" transform="rotate(-90 260 98)"/><text x="260" y="102" text-anchor="middle" fill="#f59e0b" font-size="9" font-weight="600">HUMAN ${human}</text></g>`;
+        s += `</svg>`;
+        return s;
+    }
+
+    function buildResearchAreasCloud(p, benefits) {
+        const areas = benefits || p.benefitsVisual || ['repair','signal'];
+        let html = `<div class="research-cloud flex flex-wrap gap-2 justify-center">`;
+        const icons = ['flask','bolt','heart','magic','dna','sync'];
+        areas.forEach((b, i) => {
+            const sz = 26 + (i % 3) * 5;
+            html += `<div class="info-orb inline-flex items-center justify-center rounded-full" style="width:${sz}px;height:${sz}px;background:${p.color}15;border:1px solid ${p.color}40"><i class="fa-solid fa-${icons[i%icons.length]}" style="font-size:${sz/2.2}px;color:${p.color}"></i></div>`;
+        });
+        html += `</div>`;
+        return html;
+    }
+
+    function buildProtocolTimeline(p) {
+        // Visual arc timeline for protocol notes (samples: cycles, mcg ranges)
+        let s = `<svg width="100%" height="48" viewBox="0 0 520 48">`;
+        s += `<path d="M40 24 Q 180 8 260 24 Q 340 40 480 24" fill="none" stroke="#10b981" stroke-width="2.5" opacity="0.25" class="protocol-arc"/>`;
+        // Milestones: Start • Cycle • Research Use
+        s += `<circle cx="40" cy="24" r="5" fill="#10b981"/><text x="40" y="42" text-anchor="middle" fill="#10b981" font-size="8">START</text>`;
+        s += `<circle cx="260" cy="24" r="5" fill="#34d399"/><text x="260" y="42" text-anchor="middle" fill="#34d399" font-size="8">CYCLE</text>`;
+        s += `<circle cx="480" cy="24" r="5" fill="#10b981"/><text x="480" y="42" text-anchor="middle" fill="#10b981" font-size="8">USE ONLY</text>`;
+        s += `</svg>`;
+        return s;
+    }
+
+    function buildRelatedVisuals(p) {
+        const related = PEPTIDES.filter(x => x.id !== p.id && x.h.some(h => p.h.includes(h))).slice(0,5);
+        let html = `<div class="flex flex-wrap gap-2 justify-center">`;
+        related.forEach(r => {
+            const mini = createMiniMolecule(r);
+            html += `<div onclick="hideModal();showDetailModal('${r.id}')" class="cursor-pointer text-center"><div style="transform:scale(0.72)">${mini}</div><div style="font-size:9px;color:${r.color};margin-top:-4px">${r.n}</div></div>`;
+        });
+        html += `</div>`;
+        return html || '<div class="text-xs text-white/30">No close visual relatives</div>';
+    }
+
+    // ============================================================
+    // FILTERS + INTERACTIVITY (STATE CHANGES)
+    // ============================================================
+    let activeHallmarkFilter = null;
+
+    function filterHallmark(h, clickedEl = null) {
+        activeHallmarkFilter = h;
+        const hmColor = (HALLMARKS[h] || {}).color || '#10b981';
+        document.querySelectorAll('#peptide-grid > div').forEach(card => {
+            const hs = card.dataset.hallmarks || '';
+            if (hs.includes(h)) {
+                card.style.display = '';
+                card.style.opacity = '1';
+                card.style.transform = 'scale(1.005)';
+                card.style.borderColor = hmColor + '55';
+            } else {
+                card.style.opacity = '0.1';
+                card.style.transform = 'scale(0.985)';
+                card.style.borderColor = '';
+            }
+        });
+        // Feedback on hallmark chips
+        document.querySelectorAll('#hallmark-grid > div').forEach(el => el.classList.remove('active'));
+        if (clickedEl) clickedEl.classList.add('active');
+
+        // Light up map nodes + satellites related to hallmark
+        const map = document.getElementById('big-map');
+        if (map) {
+            map.querySelectorAll('circle').forEach(c => {
+                const f = c.getAttribute('fill') || '';
+                const isMatch = f.includes(hmColor) || (c.getAttribute('stroke')||'').includes(hmColor);
+                c.setAttribute('opacity', isMatch ? '1' : '0.12');
+                if (isMatch) c.setAttribute('stroke-width', '3.5');
+            });
+        }
+    }
+
+    function filterCatalog() {
+        const q = (document.getElementById('search').value || '').toLowerCase().trim();
+        document.querySelectorAll('#peptide-grid > div').forEach(card => {
+            const txt = card.textContent.toLowerCase();
+            const hs = card.dataset.hallmarks || '';
+            const matchesSearch = !q || txt.includes(q);
+            const matchesHallmark = !activeHallmarkFilter || hs.includes(activeHallmarkFilter);
+            card.style.display = (matchesSearch && matchesHallmark) ? '' : 'none';
+        });
+    }
+
+    function activateStack(stackId) {
+        const st = STACKS.find(s => s.id === stackId);
+        if (!st) return;
+
+        // Highlight participating peptides in catalog
+        document.querySelectorAll('#peptide-grid > div').forEach(card => {
+            const id = card.dataset.id;
+            if (st.peps.includes(id)) {
+                card.style.borderColor = '#10b981';
+                card.style.boxShadow = '0 0 0 1px #10b98140';
+                card.style.transform = 'scale(1.01)';
+            } else {
+                card.style.opacity = '0.2';
+            }
+        });
+
+        const modal = document.getElementById('modal');
+        const c = document.getElementById('modal-content');
+        const stackPeps = st.peps.map(pid => PEPTIDES.find(x => x.id === pid)).filter(Boolean);
+        const stackAccent = (HALLMARKS[st.hs[0]] || {}).color || '#10b981';
+        const constellation = buildSynergyConstellation(stackPeps, st.synergy, stackAccent);
+
+        c.innerHTML = `
+            <div class="p-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-xs text-emerald-400">${st.visual.toUpperCase()}</span>
+                        <div class="font-semibold text-3xl">${st.t} SYNERGY</div>
+                    </div>
+                    <button onclick="hideModal()" class="text-4xl text-white/30">×</button>
+                </div>
+                ${constellation}
+                <div class="text-xs text-center text-emerald-400">Synergy score <span class="font-mono text-xl">${st.synergy}</span></div>
+                <div class="text-xs text-white/40 text-center mt-1">Bezier constellation flows • orb size = evidence density</div>
+            </div>
+        `;
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function resetAllFilters() {
+        activeHallmarkFilter = null;
+        document.querySelectorAll('#peptide-grid > div').forEach(c => { c.style.display = ''; c.style.opacity = '1'; c.style.transform = ''; c.style.borderColor = ''; c.style.boxShadow = ''; });
+        document.querySelectorAll('#hallmark-grid > div').forEach(el => el.classList.remove('active'));
+        const map = document.getElementById('big-map'); if (map) map.querySelectorAll('circle').forEach(c=>{ c.setAttribute('opacity','1'); c.setAttribute('stroke-width','2.5'); });
+        document.getElementById('search').value = '';
+    }
+
+    function requestInquiry(name) {
+        const m = document.getElementById('modal');
+        m.classList.add('hidden'); m.classList.remove('flex');
+        const note = document.createElement('div');
+        note.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-zinc-900 border border-emerald-500/30 text-emerald-400 text-sm px-8 py-3 rounded-3xl shadow-xl';
+        note.innerHTML = `Inquiry initiated for <b>${name}</b>. Research use only.`;
+        document.body.appendChild(note);
+        setTimeout(() => note.remove(), 2600);
+    }
+
+    function hideModal() {
+        const m = document.getElementById('modal');
+        m.classList.remove('flex');
+        m.classList.add('hidden');
+    }
+
+    // Init all visuals
+    function init() {
+        renderHallmarkGrid();
+        renderPeptideGrid();
+        renderStacks();
+        renderResearchOrbs();
+        renderVisualLegend();
+        buildBigMap();
+
+        // Global keyboard escape
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') hideModal(); });
+
+        // Initial subtle demo filter hint
+        console.log('%c[Peptides] All research data represented. No text walls.', 'color:#166534');
+    }
+
+    window.onload = init;
+    </script>
+</body>
+</html>

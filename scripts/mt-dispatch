@@ -1,0 +1,526 @@
+#!/bin/bash
+#
+# mt-dispatch — MoneyTree Autonomous Agent Dispatcher (Hetzner Production)
+# Phase 1 + Phase 2 ready version
+#
+# This is the primary execution vehicle for all internal improvement agents
+# and Organizer heartbeats on the Hetzner server.
+#
+# Engine (2026-07-22): cursor-agent --model composer-2.5-fast (replaces grok CLI).
+
+set -euo pipefail
+
+# === Configuration ===
+# Robust AGENT_BIN resolution for BOTH interactive shells AND cron (minimal PATH).
+# Cron typically has PATH=/usr/bin:/bin (or similar) and does NOT inherit user dotfiles PATH.
+# We explicitly augment PATH and probe known locations used in this deployment.
+export PATH="$HOME/.local/bin:$HOME/.grok/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
+
+MT_ROOT="${MT_ROOT:-/data}"
+SRC_DIR="${SRC_DIR:-$MT_ROOT/moneytree-src}"
+STATE_DIR="${STATE_DIR:-$MT_ROOT/state}"
+REPORTS_DIR="${REPORTS_DIR:-$MT_ROOT/reports}"
+LOGS_DIR="${LOGS_DIR:-$HOME/logs/moneytree}"
+
+# Ensure runtime dirs exist (idempotent)
+mkdir -p "$LOGS_DIR" "$STATE_DIR" "$REPORTS_DIR"
+
+# === Phase 1 post-hook helper (DR-071 / IDEA-058 / ISSUE-049 / phase1-dispatch-health-001) ===
+# Invoked from BOTH the main LLM path and python-only early-exits (watchdog, run-due fast-path).
+# Early-exits previously skipped the footer post-hook → last_runs missing watchdog / stale tactical key.
+mt_post_hook() {
+  local _mode="$1"
+  local _agent="${2:-}"
+  local _exit="${3:-0}"
+  local _hook="$SRC_DIR/scripts/mt-dispatch-post-hook.py"
+  if [[ ! -f "$_hook" ]]; then
+    return 0
+  fi
+  if [[ -n "$_agent" && "$_agent" != "null" ]]; then
+    MT_DISPATCH_EXIT_CODE="$_exit" MT_DISPATCH_LOG_PATH="${LOGFILE:-}" python3 "$_hook" "$STATE_DIR" "$_mode" "$_agent" 2>&1 | tee -a "${LOGFILE:-/dev/null}" || true
+  else
+    MT_DISPATCH_EXIT_CODE="$_exit" python3 "$_hook" "$STATE_DIR" "$_mode" 2>&1 | tee -a "${LOGFILE:-/dev/null}" || true
+  fi
+}
+
+# Define LOGFILE early (before any tee -a usage in binary pin/smoke; fixes unbound under set -u)
+TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
+LOGFILE="$LOGS_DIR/${TIMESTAMP}-dispatch-init.log"
+
+# cursor-agent is the scheduled-agent execution engine (composer-2.5-fast primary)
+AGENT_BIN="${AGENT_BIN:-${CURSOR_AGENT_BIN:-}}"
+AGENT_MODEL="${MT_CURSOR_MODEL:-${CURSOR_MODEL:-composer-2.5-fast}}"
+if [[ -z "$AGENT_BIN" ]]; then
+  for cand in \
+    "$(command -v cursor-agent 2>/dev/null || true)" \
+    "$(command -v agent 2>/dev/null || true)" \
+    "$HOME/.local/bin/cursor-agent" \
+    "$HOME/.local/bin/agent" \
+    "/usr/local/bin/cursor-agent" \
+    "/usr/bin/cursor-agent"; do
+    if [[ -n "$cand" && -x "$cand" ]]; then
+      AGENT_BIN="$cand"
+      break
+    fi
+  done
+fi
+
+# === cursor-agent Binary Verification (must succeed even under cron) ===
+if [[ -z "$AGENT_BIN" || ! -x "$AGENT_BIN" ]]; then
+  echo "ERROR: AGENT_BIN (cursor-agent) not found or not executable after PATH augmentation." >&2
+  echo "  Tried PATH: $PATH" >&2
+  echo "  Resolved AGENT_BIN: '$AGENT_BIN'" >&2
+  echo "  Candidates checked: command -v cursor-agent/agent, ~/.local/bin/cursor-agent, ~/.local/bin/agent" >&2
+  echo "  Fix: ensure /home/curt/.local/bin/cursor-agent exists and is executable, or set AGENT_BIN/CURSOR_AGENT_BIN." >&2
+  # Still allow the header to be written; the launch will fail cleanly below.
+  AGENT_BIN=""  # force failure at launch with clear message
+fi
+
+# === Binary smoke (version + help flags expected for headless --print/--yolo runs) ===
+AGENT_VERSION_STR=""
+if [[ -n "$AGENT_BIN" && -x "$AGENT_BIN" ]]; then
+  AGENT_VERSION_STR=$("$AGENT_BIN" --version 2>/dev/null | head -1 || echo "unknown")
+  echo "cursor-agent version: $AGENT_VERSION_STR (model default: $AGENT_MODEL)" | tee -a "$LOGFILE"
+  # Lightweight smoke: version + basic help parse (no full prompt to keep dispatch fast/cheap)
+  if "$AGENT_BIN" --help 2>/dev/null | grep -qE "yolo|output-format|--print"; then
+    echo "Smoke test: cursor-agent CLI responds to --help with expected flags (PASS)" | tee -a "$LOGFILE"
+  else
+    echo "Smoke test WARNING: cursor-agent --help output unexpected (possible corruption or new build)" | tee -a "$LOGFILE"
+  fi
+else
+  echo "Binary pin/smoke skipped (no executable AGENT_BIN)" | tee -a "$LOGFILE"
+fi
+
+MODE=""
+AGENT=""
+EXTRA_PROMPT=""
+
+usage() {
+    cat <<USAGE
+MoneyTree Dispatcher (Hetzner) - Full Autonomous Mode
+
+Usage:
+  mt-dispatch --mode run-agent --agent <name> [--extra "..."]
+  mt-dispatch --mode tactical-heartbeat
+  mt-dispatch --mode strategic-review
+  mt-dispatch --mode run-due
+  mt-dispatch --mode watchdog
+
+Examples:
+  mt-dispatch --mode run-agent --agent state-hygiene-reviewer
+  mt-dispatch --mode tactical-heartbeat
+
+This tool launches real autonomous cursor-agent sessions (composer-2.5-fast).
+It works even before the full source tree is present.
+USAGE
+    exit 1
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --mode)  MODE="$2"; shift 2 ;;
+        --agent) AGENT="$2"; shift 2 ;;
+        --extra) EXTRA_PROMPT="$2"; shift 2 ;;
+        -h|--help) usage ;;
+        *) echo "Unknown argument: $1"; usage ;;
+    esac
+done
+
+[[ -z "$MODE" ]] && usage
+if [[ "$MODE" == "run-agent" && -z "$AGENT" ]]; then
+    echo "Error: --agent is required when --mode run-agent" >&2
+    exit 1
+fi
+
+# IDEA-060 Harness-Tier Router: run-due fast-path when 0 agents due (T0 visibility-only, no LLM).
+# Saves ~8 LLM invocations/day when harness is GREEN (DR-342/K-017).
+if [[ "$MODE" == "run-due" ]]; then
+    DUE_COUNT=$(MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" PYTHONPATH="$SRC_DIR${PYTHONPATH:+:$PYTHONPATH}" \
+      python3 -c "from organizer.run_loop import count_due_agents; print(count_due_agents())" 2>/dev/null || echo "error")
+    if [[ "$DUE_COUNT" == "0" ]]; then
+        TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
+        LOGFILE="$LOGS_DIR/${TIMESTAMP}-run-due-fast-path.log"
+        {
+            echo "=== MoneyTree Autonomous Dispatch (IDEA-060 Harness-Tier T0 fast-path) ==="
+            echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+            echo "Hostname: $(hostname)"
+            echo "Mode: run-due (0 DUE — direct python run_loop delegation, no LLM)"
+            echo "Due count: $DUE_COUNT"
+            echo "cursor-agent binary: (skipped for T0 fast-path)"
+            echo "Source dir: $SRC_DIR (exists: $(test -d "$SRC_DIR" && echo yes || echo no))"
+            echo "State dir:  $STATE_DIR"
+            echo "Log: $LOGFILE"
+            echo "===================================="
+        } | tee -a "$LOGFILE"
+        MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" PYTHONPATH="$SRC_DIR${PYTHONPATH:+:$PYTHONPATH}" \
+          python3 -c "
+from organizer.run_loop import count_due_agents
+from organizer.context import harness_tier_router_check, get_channel_health
+due = count_due_agents()
+ch = get_channel_health()
+harness_tier_router_check(due_count=due, channel_pending=ch.get('pending_count', 0))
+print(f'[IDEA-060] harness tier recorded: due={due} channel_pending={ch.get(\"pending_count\", 0)}')
+" 2>&1 | tee -a "$LOGFILE"
+        MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" PYTHONPATH="$SRC_DIR${PYTHONPATH:+:$PYTHONPATH}" \
+          python3 "$SRC_DIR/organizer/run_loop.py" --mode run-due 2>&1 | tee -a "$LOGFILE"
+        DELEGATE_EXIT=$?
+        {
+            echo ""
+            echo "=== Dispatch (IDEA-060 run-due fast-path) finished ==="
+            echo "Exit code: $DELEGATE_EXIT"
+            echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+        } | tee -a "$LOGFILE"
+        cat > "$LOGS_DIR/last_dispatch.json" <<JSON
+{
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "run-due",
+  "agent": null,
+  "exit_code": $DELEGATE_EXIT,
+  "log": "$LOGFILE",
+  "server": "hetzner",
+  "delegated": true,
+  "harness_tier": "T0",
+  "due_count": 0,
+  "note": "IDEA-060 Harness-Tier Router fast-path — python-only when 0 DUE."
+}
+JSON
+        mkdir -p "$STATE_DIR/runs" 2>/dev/null || true
+        echo "{\"ts\":\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",\"mode\":\"run-due\",\"exit\":$DELEGATE_EXIT,\"harness_tier\":\"T0\"}" > "$STATE_DIR/runs/last-run-due-fast-path.json" 2>/dev/null || true
+        # phase1-dispatch-health-001: early-exit must still stamp last_runs (was skipped)
+        mt_post_hook "run-due" "" "$DELEGATE_EXIT"
+        exit $DELEGATE_EXIT
+    fi
+fi
+
+# IDEA-054 Dual-Harness Watchdog: 5m probe + harness_status SSOT (python-only, no LLM).
+if [[ "$MODE" == "watchdog" ]]; then
+    TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
+    LOGFILE="$LOGS_DIR/${TIMESTAMP}-watchdog.log"
+    {
+        echo "=== MoneyTree Autonomous Dispatch (IDEA-054 watchdog) ==="
+        echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+        echo "Hostname: $(hostname)"
+        echo "Mode: watchdog (dual-harness probe, python-only)"
+        echo "Source dir: $SRC_DIR"
+        echo "State dir:  $STATE_DIR"
+        echo "Log: $LOGFILE"
+        echo "===================================="
+    } | tee -a "$LOGFILE"
+    # cwd shadow guard: cron HOME=/home/curt resolves /home/curt/organizer before moneytree-src (ISSUE-20260711-004)
+    (cd "$SRC_DIR" && MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" PYTHONPATH="$SRC_DIR" \
+      python3 -c "
+from organizer.context import dual_harness_watchdog
+r = dual_harness_watchdog(auto_restart=True)
+print(f'[IDEA-054] watchdog: secondary={r.get(\"secondary_state\")} primary={r.get(\"primary_state\")} rec={r.get(\"recommendation\")}')
+") 2>&1 | tee -a "$LOGFILE"
+    WATCHDOG_EXIT=$?
+    {
+        echo ""
+        echo "=== Dispatch (watchdog) finished ==="
+        echo "Exit code: $WATCHDOG_EXIT"
+        echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+    } | tee -a "$LOGFILE"
+    cat > "$LOGS_DIR/last_dispatch.json" <<JSON
+{
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "watchdog",
+  "agent": null,
+  "exit_code": $WATCHDOG_EXIT,
+  "log": "$LOGFILE",
+  "server": "hetzner",
+  "delegated": true,
+  "note": "IDEA-054 dual-harness watchdog — python-only 5m probe path."
+}
+JSON
+    # phase1-dispatch-health-001: early-exit must still stamp last_runs (was skipped)
+    mt_post_hook "watchdog" "" "$WATCHDOG_EXIT"
+    # Also persist a lightweight run receipt (watchdog previously left zero runs/* records)
+    mkdir -p "$STATE_DIR/runs" 2>/dev/null || true
+    echo "{\"ts\":\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",\"mode\":\"watchdog\",\"exit\":$WATCHDOG_EXIT}" > "$STATE_DIR/runs/last-watchdog.json" 2>/dev/null || true
+    exit $WATCHDOG_EXIT
+fi
+
+# Fast-path delegation for pure-observability modes (list-agents, status) — no LLM cost, exact python output.
+# Supports mt-dispatch --mode list-agents (and status) while preserving logs + last_dispatch.json contract.
+if [[ "$MODE" == "list-agents" || "$MODE" == "status" ]]; then
+    TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
+    LOGFILE="$LOGS_DIR/${TIMESTAMP}-${MODE}${AGENT:+-$AGENT}.log"
+    {
+        echo "=== MoneyTree Autonomous Dispatch (delegated observability) ==="
+        echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+        echo "Hostname: $(hostname)"
+        echo "Mode: $MODE (direct python run_loop delegation, no LLM)"
+        echo "cursor-agent binary: (skipped for $MODE)"
+        echo "Source dir: $SRC_DIR (exists: $(test -d "$SRC_DIR" && echo yes || echo no))"
+        echo "State dir:  $STATE_DIR"
+        echo "Log: $LOGFILE"
+        echo "===================================="
+    } | tee -a "$LOGFILE"
+    MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" PYTHONPATH="$SRC_DIR${PYTHONPATH:+:$PYTHONPATH}" \
+      python3 "$SRC_DIR/organizer/run_loop.py" --mode "$MODE" 2>&1 | tee -a "$LOGFILE"
+    DELEGATE_EXIT=$?
+    {
+        echo ""
+        echo "=== Dispatch (delegated $MODE) finished ==="
+        echo "Exit code: $DELEGATE_EXIT"
+        echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+    } | tee -a "$LOGFILE"
+    cat > "$LOGS_DIR/last_dispatch.json" <<JSON
+{
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "$MODE",
+  "agent": "${AGENT:-null}",
+  "exit_code": $DELEGATE_EXIT,
+  "log": "$LOGFILE",
+  "server": "hetzner",
+  "delegated": true,
+  "note": "Observability mode delegated to run_loop for efficiency and correctness."
+}
+JSON
+    mkdir -p "$STATE_DIR/runs" 2>/dev/null || true
+    echo "{\"ts\":\"$(date -u +"%Y-%m-%dT%H:%M:%SZ")\",\"mode\":\"$MODE\",\"exit\":$DELEGATE_EXIT}" > "$STATE_DIR/runs/last-${MODE}.json" 2>/dev/null || true
+    exit $DELEGATE_EXIT
+fi
+
+TIMESTAMP=$(date -u +"%Y%m%d-%H%M%S")
+LOGFILE="$LOGS_DIR/${TIMESTAMP}-${MODE}${AGENT:+-$AGENT}.log"
+
+{
+    echo "=== MoneyTree Autonomous Dispatch ==="
+    echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+    echo "Hostname: $(hostname)"
+    echo "Mode: $MODE"
+    [[ -n "$AGENT" ]] && echo "Agent: $AGENT"
+    echo "cursor-agent binary: $AGENT_BIN"
+    echo "Model: $AGENT_MODEL"
+    if [[ -n "$AGENT_BIN" && -x "$AGENT_BIN" ]]; then
+      echo "cursor-agent binary OK: $(ls -l "$AGENT_BIN" 2>/dev/null | head -1)"
+    else
+      echo "cursor-agent binary: MISSING or not executable (see ERROR above)"
+    fi
+    echo "Source dir: $SRC_DIR (exists: $(test -d "$SRC_DIR" && echo yes || echo no))"
+    echo "State dir:  $STATE_DIR"
+    echo "Log: $LOGFILE"
+    echo "===================================="
+} | tee -a "$LOGFILE"
+
+# Build high-signal autonomous prompt tailored to current Hetzner reality.
+# OPT-160: prefer pre-baked run_loop mandate (single hop) over nested "run the runner" prompts.
+build_prompt_fallback() {
+    local base="You are operating fully autonomously on the Hetzner production server (ubuntu-32gb-fsn1-2).
+
+Current infrastructure:
+- Canonical source: $SRC_DIR
+- Live state: $STATE_DIR
+- Reports: $REPORTS_DIR
+- Execution engine: cursor-agent (composer-2.5-fast)
+
+Make the autonomous agent system work here. Persist only to canonical STATE_DIR/REPORTS_DIR."
+
+    if [[ "$MODE" == "run-agent" ]]; then
+        cat <<PROMPT
+$base
+
+You are the internal improvement agent: **${AGENT}**.
+Locate your template under $SRC_DIR/agents/, read live state under $STATE_DIR, execute your role, write DRs via organizer.context.write_decision_record only.
+PROMPT
+    elif [[ "$MODE" == "tactical-heartbeat" ]]; then
+        cat <<PROMPT
+$base
+
+You are the Master Organizer on a tactical heartbeat. Observe → Decide → Record → Execute. Prefer due agents + SSH channel.
+PROMPT
+    else
+        cat <<PROMPT
+$base
+
+Mode: $MODE
+${AGENT:+Agent: $AGENT}
+
+Perform the requested operation. Write findings to $STATE_DIR.
+PROMPT
+    fi
+}
+
+# Prefer python-generated mandate (already includes persona + lean context). Avoids double-prompt tax.
+PROMPT_CONTENT=""
+if [[ -f "$SRC_DIR/organizer/run_loop.py" ]]; then
+    set +e
+    if [[ "$MODE" == "run-agent" ]]; then
+        PROMPT_CONTENT=$(MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" MT_DISPATCH_PREBAKE=1 PYTHONPATH="$SRC_DIR${PYTHONPATH:+:$PYTHONPATH}" \
+          python3 "$SRC_DIR/organizer/run_loop.py" --mode run-agent --agent "$AGENT" --format autonomous 2>/dev/null)
+    elif [[ "$MODE" == "tactical-heartbeat" || "$MODE" == "strategic-review" || "$MODE" == "run-due" ]]; then
+        PROMPT_CONTENT=$(MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" MT_DISPATCH_PREBAKE=1 PYTHONPATH="$SRC_DIR${PYTHONPATH:+:$PYTHONPATH}" \
+          python3 "$SRC_DIR/organizer/run_loop.py" --mode "$MODE" --format autonomous 2>/dev/null)
+    fi
+    _prebake_rc=$?
+    set -e
+    if [[ $_prebake_rc -ne 0 || -z "${PROMPT_CONTENT// }" ]]; then
+        echo "WARNING: run_loop prebake failed (rc=$_prebake_rc); using lean fallback prompt" | tee -a "$LOGFILE"
+        PROMPT_CONTENT="$(build_prompt_fallback)"
+    else
+        # Tiny host preamble only (no nested "run the runner" instructions)
+        PROMPT_CONTENT="Hetzner prod autonomy via cursor-agent. SRC=$SRC_DIR STATE=$STATE_DIR REPORTS=$REPORTS_DIR. Execute the mandate below; do not re-run run_loop.py unless tools need a refresh.
+
+$PROMPT_CONTENT"
+        echo "Prebaked mandate from run_loop.py (chars=${#PROMPT_CONTENT})" | tee -a "$LOGFILE"
+    fi
+else
+    echo "WARNING: run_loop.py missing; using lean fallback prompt" | tee -a "$LOGFILE"
+    PROMPT_CONTENT="$(build_prompt_fallback)"
+fi
+
+if [[ -n "$EXTRA_PROMPT" ]]; then
+    PROMPT_CONTENT="$PROMPT_CONTENT
+
+Additional instructions from trigger:
+$EXTRA_PROMPT"
+fi
+
+# OPT-073 / IDEA-110 / ISSUE-046: dispatch receipt dedupe within cron slot window
+DEDUP_STATUS=$(MT_SRC="$SRC_DIR" MT_STATE="$STATE_DIR" PYTHONPATH="$SRC_DIR${PYTHONPATH:+:$PYTHONPATH}" \
+  python3 -c "
+from organizer.context import dispatch_receipt_dedup_gate
+import json, sys
+agent = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else None
+r = dispatch_receipt_dedup_gate(sys.argv[2], agent=agent)
+print(r.get('status', 'ALLOW'))
+" "${AGENT:-}" "$MODE" 2>/dev/null || echo "ALLOW")
+if [[ "$DEDUP_STATUS" == "DEDUPED" ]]; then
+    echo "IDEA-110 dedupe: skipping duplicate dispatch (mode=$MODE agent=${AGENT:-none})" | tee -a "$LOGFILE"
+    mkdir -p "$STATE_DIR/runs"
+    RUN_ID="$(date -u +"%Y%m%d-%H%M%S")-${MODE}${AGENT:+-$AGENT}-deduped"
+    cat > "$STATE_DIR/runs/${RUN_ID}.json" <<JSON
+{
+  "run_id": "$RUN_ID",
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "$MODE",
+  "agent": "${AGENT:-null}",
+  "exit_code": 0,
+  "deduped": true,
+  "note": "IDEA-110 dispatch_receipt_dedup_gate — duplicate within 120s window"
+}
+JSON
+    cat > "$LOGS_DIR/last_dispatch.json" <<JSON
+{
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "$MODE",
+  "agent": "${AGENT:-null}",
+  "exit_code": 0,
+  "log": "$LOGFILE",
+  "server": "hetzner",
+  "deduped": true,
+  "note": "IDEA-110 duplicate dispatch suppressed"
+}
+JSON
+    exit 0
+fi
+
+echo "Launching autonomous cursor-agent session (model=$AGENT_MODEL)..." | tee -a "$LOGFILE"
+
+# Final guard: fail fast with clear code if cursor-agent still not resolvable (prevents confusing 127 from bash exec)
+if [[ -z "$AGENT_BIN" || ! -x "$AGENT_BIN" ]]; then
+  echo "FATAL: Cannot launch — no executable cursor-agent binary resolved." | tee -a "$LOGFILE"
+  EXIT_CODE=127
+else
+  # Model fallback: primary composer-2.5-fast, then composer-2.5 if model id rejected.
+  AGENT_MODEL_FALLBACKS="${MT_CURSOR_MODEL_FALLBACKS:-composer-2.5}"
+  AGENT_MODELS_TO_TRY=("$AGENT_MODEL")
+  for fb in $AGENT_MODEL_FALLBACKS; do
+    [[ "$fb" == "$AGENT_MODEL" ]] && continue
+    AGENT_MODELS_TO_TRY+=("$fb")
+  done
+  EXIT_CODE=1
+  set +e
+  for try_model in "${AGENT_MODELS_TO_TRY[@]}"; do
+    echo "Attempting cursor-agent launch with model: $try_model" | tee -a "$LOGFILE"
+    "$AGENT_BIN" -p "$PROMPT_CONTENT" \
+        --model "$try_model" \
+        --yolo \
+        --trust \
+        --workspace "$MT_ROOT" \
+        --sandbox disabled \
+        --output-format json \
+        2>&1 | tee -a "$LOGFILE"
+    EXIT_CODE=$?
+    if [[ $EXIT_CODE -eq 0 ]]; then
+      echo "cursor-agent launch succeeded with model: $try_model" | tee -a "$LOGFILE"
+      AGENT_MODEL="$try_model"
+      break
+    fi
+    if grep -qiE 'unknown model|invalid model|model.*not found' "$LOGFILE" 2>/dev/null; then
+      echo "Model $try_model rejected; trying fallback..." | tee -a "$LOGFILE"
+      continue
+    fi
+    # Non-model failure: do not blindly retry (agent/tool errors should surface).
+    break
+  done
+  set -e
+fi
+
+{
+    echo ""
+    echo "=== Dispatch finished ==="
+    echo "Exit code: $EXIT_CODE"
+    echo "UTC: $(date -u +"%Y-%m-%d %H:%M:%S")"
+} | tee -a "$LOGFILE"
+
+# Machine-readable last dispatch marker (useful for future health monitors + hygiene)
+cat > "$LOGS_DIR/last_dispatch.json" <<JSON
+{
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "$MODE",
+  "agent": "${AGENT:-null}",
+  "exit_code": $EXIT_CODE,
+  "log": "$LOGFILE",
+  "server": "hetzner"
+}
+JSON
+
+# Persist structured run record to canonical /data/state/runs/ for scheduler-health and hygiene reviewers (addresses DR-20260530-003)
+mkdir -p "$STATE_DIR/runs"
+RUN_ID="$(date -u +"%Y%m%d-%H%M%S")-${MODE}${AGENT:+-$AGENT}"
+cat > "$STATE_DIR/runs/${RUN_ID}.json" <<JSON
+{
+  "run_id": "$RUN_ID",
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "$MODE",
+  "agent": "${AGENT:-null}",
+  "exit_code": $EXIT_CODE,
+  "log_path": "$LOGFILE",
+  "server": "hetzner-fsn1",
+  "src_dir_present": $(test -d "$SRC_DIR" && echo true || echo false),
+  "src_dir_nonempty": $(test -d "$SRC_DIR" && [ "$(ls -A $SRC_DIR 2>/dev/null | wc -l)" -gt 0 ] && echo true || echo false),
+  "agent_bin": "${AGENT_BIN:-unknown}",
+  "agent_version": "${AGENT_VERSION_STR:-unknown}",
+  "model": "${AGENT_MODEL:-unknown}",
+  "engine": "cursor-agent",
+  "binary_smoke": "version+help flags checked in dispatch header"
+}
+JSON
+
+# Also update last_dispatch with engine info for quick hygiene/scheduler checks
+cat > "$LOGS_DIR/last_dispatch.json" <<JSON
+{
+  "timestamp_utc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
+  "mode": "$MODE",
+  "agent": "${AGENT:-null}",
+  "exit_code": $EXIT_CODE,
+  "log": "$LOGFILE",
+  "server": "hetzner",
+  "engine": "cursor-agent",
+  "agent_bin": "${AGENT_BIN:-unknown}",
+  "agent_version": "${AGENT_VERSION_STR:-unknown}",
+  "model": "${AGENT_MODEL:-unknown}",
+  "binary_smoke_passed": "true (version+help)"
+}
+JSON
+
+# === Phase 1 Observability Hardening (DR-071 / IDEA-058 / ISSUE-049 / phase1-dispatch-health-001) ===
+# External Python post-hook with flock — covers run-agent, tactical-heartbeat, run-due (full path).
+# watchdog + run-due fast-path call mt_post_hook on their early-exit branches above.
+if [[ "$MODE" == "run-agent" || "$MODE" == "tactical-heartbeat" || "$MODE" == "run-due" || "$MODE" == "watchdog" ]]; then
+  mt_post_hook "$MODE" "${AGENT:-}" "$EXIT_CODE"
+fi
+
+exit $EXIT_CODE

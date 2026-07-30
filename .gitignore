@@ -51,3 +51,28 @@ dist/
 *.zip
 *.tar.gz
 *.7z
+
+# Machine-local runtime / session artifacts (prod state lives under /data/state)
+state/
+grok_session
+active.json
+last_runs.json
+todos.json
+organizer-channel-activity.jsonl
+
+# Browser automation profiles (local caches, credentials)
+browser/
+
+# Node dependencies
+node_modules/
+
+# Backup and context session scratch files
+*.bak-*
+AGENTS.md.bak*
+ctx-*.md
+ctx-*.md.processed
+2026-*-ctx-*.md
+sustain-0b.md
+
+# Large generated NFT art assets (IPFS/state is canonical)
+public-site/nft/**/art/

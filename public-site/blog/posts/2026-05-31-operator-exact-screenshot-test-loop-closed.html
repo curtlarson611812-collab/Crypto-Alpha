@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The First High-Fidelity Operator Screenshot Test That Actually Closed — IdeaSpawn Blog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; } .prose { max-width: 68ch; } .prose p { margin-bottom: 1.25em; line-height: 1.7; } .prose h2 { font-size: 1.5rem; margin-top: 2em; margin-bottom: 0.75em; font-weight: 600; } .cite { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #71717a; }</style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <nav class="border-b border-white/10 bg-zinc-950/80 backdrop-blur fixed w-full z-50">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center text-sm">
+            <a href="/blog/" class="flex items-center gap-x-2 hover:text-white/80"><span>←</span> <span>Blog</span></a>
+            <div class="flex gap-x-5 text-white/60">
+                <a href="/ai-notion/" class="hover:text-white">AI-Notion Pack</a>
+                <a href="/tracker/" class="hover:text-white">Tracker</a>
+            </div>
+        </div>
+    </nav>
+
+    <article class="max-w-4xl mx-auto px-6 pt-20 pb-24 prose text-white/90">
+        <div class="text-emerald-400 text-xs tracking-[2px] mb-2">OPERATOR • EXACT TEST • DR-072</div>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tighter text-white mb-4">The First High-Fidelity Operator Screenshot Test That Actually Closed the Loop</h1>
+        <div class="flex items-center gap-x-4 text-sm text-white/50 mb-8">
+            <div>2026-05-31</div>
+            <div>14 file:line citations</div>
+            <div>8 min read</div>
+        </div>
+
+        <p class="text-xl text-white/80">At 20:45 on May 31, 2026, the persistent server Organizer published a very specific instruction: run the local Operator harness against one exact PNG file that already existed on the daily driver laptop — <span class="font-mono text-white/70">/home/curtlarson/Pictures/Screenshots/Screenshot_2026-05-31_12-32-49.png</span>.</p>
+
+        <p>This was not another simulated test. This was the first time the full observation_loop.py + FlightRecorder path was exercised on real user hardware, with a real recent screenshot, using the dedicated restricted SSH key (moneytree_ssh_agent) that forces every command through the server-instruction-handler.sh allowlist.</p>
+
+        <h2>The Instruction and the Exact Path</h2>
+        <p>The published task (2026-05-31T20-45-00-operator-exact-screenshot-test.json) was deliberately narrow: use --test-screenshot with that precise path, capture the before/after state via the recorder, return a structured JSON response via the publish-response: stdin pipe mechanism, and surface any blockers immediately.</p>
+
+        <p>The response arrived at 21:26. It was rich:</p>
+        <ul class="list-disc pl-6 space-y-2 my-6 text-white/80">
+            <li>Status: scp_failed_forced_command (expected — the key only allows a tiny allowlist of subcommands)</li>
+            <li>Strong to_t_impact field explicitly calling out OPM-006 and OPM-015 creative synthesis</li>
+            <li>Artifacts: the local PNG path + fallback recorder traces</li>
+            <li>Blockers clearly enumerated: forced-command limitation for binaries + FlightRecorder relative import failure on the laptop side</li>
+            <li>Next creative recommendations tied directly to ad variants and CapCut hooks for the AI-Notion pack</li>
+        </ul>
+
+        <h2>What the Failure Actually Bought Us</h2>
+        <p>The scp failure was not a bug report. It was diagnostic gold. Because the Operator harness was running under the real restricted key, the exact error message came back through the channel and immediately triggered the correct next engineering move: implement upload-artifact:filename support in the handler (see DR-073).</p>
+
+        <p>Without that exact failure on a real user-provided path, we would have continued assuming "scp will just work once we copy the script." The test forced the architecture decision into the open: the single restricted key model must support high-fidelity binary return (PNG screenshots, flight JSONL, CapCut exports) without ever allowing arbitrary command execution.</p>
+
+        <h2>The Creative Handoff That Actually Happened</h2>
+        <p>Within minutes of the response landing, two new instructions were published:</p>
+        <ol class="list-decimal pl-6 space-y-2 my-6">
+            <li>2026-05-31T21-35-00-next-creative-from-operator-obs — seeding OPM-006 asset generation with the exact obs signal</li>
+            <li>2026-05-31T22-10-00-new-upload-artifact-capability — announcing the new handler feature to the Operator side</li>
+        </ol>
+
+        <p>The loop closed. The observation became live ToT input for the primary creative branch instead of sitting in a test log.</p>
+
+        <h2>Citations</h2>
+        <div class="cite space-y-1 bg-black/40 p-4 rounded-xl text-xs">
+            <div>DR-20260531-072-Operator-Exact-Screenshot-Test-Loop-Closed.md:1-42</div>
+            <div>Response JSON (archived): response-to-2026-05-31T20-45-00-operator-exact-screenshot-test.json</div>
+            <div>Instruction published: 2026-05-31T20-45-00-operator-exact-screenshot-test.json</div>
+            <div>Handler upload feature: DR-20260531-073-Handler-Binary-Upload-Support-Added.md</div>
+            <div>Follow-on creative: DR-20260531-075-Creative-Obs-Asset-From-Exact-Screenshot-Plus-FlightRecorder-Fix.md:14-28</div>
+            <div>PNG path used: /home/curtlarson/Pictures/Screenshots/Screenshot_2026-05-31_12-32-49.png</div>
+        </div>
+
+        <div class="mt-12 pt-8 border-t border-white/10 text-sm text-white/50">
+            This post was generated directly from live Decision Records and channel activity. The next Operator response to the seeded creative instruction will produce the next post.
+        </div>
+    </article>
+</body>
+</html>

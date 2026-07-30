@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ideaspawn.ai/sitemap.xml
+
+# IdeaSpawn - Visual Creative Systems
+# Static site with real creative output and products.
+# ACK Genesis NFT gallery (humans + crawlers)
+# https://ideaspawn.ai/nft/ack/

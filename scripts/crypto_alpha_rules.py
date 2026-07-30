@@ -8,7 +8,7 @@ import os
 import stat
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Mapping, MutableMapping, Optional, Tuple
 
 ROOT = Path(os.environ.get("MT_ALPHA_ROOT", "/data/state/knowledge/crypto-alpha"))
 POLICIES_DIR = ROOT / "strategy" / "policies"
@@ -61,6 +61,24 @@ REQUIRED_KEYS = (
 ADAPT_MODES = frozenset({"off", "log_only", "on"})
 LLM_WRITE_MODES = frozenset({"proposals_only", "enabled"})
 POSITION_POLICY_MODES = frozenset({"active", "entry_pinned"})
+
+# Optional cycle-2 FAUCET_ON hard gate (T-CODE-039); synced into meme-book.rules when present.
+FAUCET_GATE_KEYS = (
+    "faucet_hard_gate_enabled",
+    "faucet_entry_min_h1_pct",
+    "faucet_entry_min_buy_sell_m5",
+    "faucet_entry_min_pair_age_min",
+)
+
+# U-055: mid-cup scale (1.15–1.45× band) — optional in policy; synced when present.
+MID_CUP_SCALE_KEYS = (
+    "mid_cup_scale_enabled",
+    "mid_cup_scale_min",
+    "mid_cup_scale_max",
+    "mid_cup_scale_frac",
+    "trade_follow_hours",
+    "max_follow_calls_per_mark",
+)
 
 _CACHE: Optional[Tuple["ActivePolicy", Tuple[float, float, int]]] = None
 
@@ -133,6 +151,36 @@ def assert_rules_complete(rules: Dict[str, Any]) -> None:
         frac = float(rules[frac_key])
         if not (0 < frac <= 1):
             raise ValueError(f"{frac_key} must be in (0,1]")
+    if rules.get("mid_cup_scale_enabled", False):
+        mc_min = float(rules.get("mid_cup_scale_min", es_max))
+        mc_frac = float(rules.get("mid_cup_scale_frac", 0.5))
+        if mc_min < es_max:
+            raise ValueError("mid_cup_scale_min must be >= early_scale_out_max")
+        if not (0 < mc_frac <= 1):
+            raise ValueError("mid_cup_scale_frac must be in (0,1]")
+
+
+def pin_entry_size(pos: MutableMapping[str, Any]) -> float:
+    """Original entry notional — scale tiers are % of this, capped by remaining."""
+    if pos.get("entry_size_usdc") is None:
+        pos["entry_size_usdc"] = float(pos.get("size_usdc") or 0)
+    return float(pos["entry_size_usdc"] or 0)
+
+
+def scale_slice_usdc(pos: MutableMapping[str, Any], frac_of_entry: float) -> float:
+    """USDC to scale out: frac_of_entry × original size, capped by remaining."""
+    orig = pin_entry_size(pos)
+    remaining = float(pos.get("size_usdc") or 0)
+    return min(round(orig * float(frac_of_entry), 2), remaining)
+
+
+def can_partial_scale(remaining: float, take: float, *, min_remainder: float = 5.0) -> bool:
+    """Allow scale slice if meaningful; may take entire remainder (A50+B50 path)."""
+    if take < min_remainder or take > remaining:
+        return False
+    if take >= remaining:
+        return True
+    return (remaining - take) >= min_remainder
 
 
 def _parse_policy_document(document: Dict[str, Any], expected_hash: Optional[str] = None) -> ActivePolicy:
@@ -214,6 +262,128 @@ def load_control() -> Dict[str, Any]:
             "updated_by": "system",
         }
     return c
+
+
+# U-050 / U-051 / U-054: cycle-3 P0 entry gates (boost_faucet FAUCET_ON prey filter).
+U050_MAX_PAIR_AGE_MIN = 5760.0  # 4d — HOWL ~7024m tuition (was 7d; 7024m slipped through)
+U051_MAX_SCORE = 10.0
+U051_MAX_BOOST = 30.0
+U054_AGED_PAIR_MIN = 2880.0  # 2d — aged + min-boost weak_faucet prey ($HOWL H-MEME-151)
+U054_MAX_SCORE = 10.5  # barely-passing score on stale pairs
+# U-049 / H-MEME-157: mid-aged parabolic FAUCET prey (CatWifAura 81m h1 48% stop -10.44)
+U049_PARABOLIC_MIN_AGE_MIN = 60.0
+U049_PARABOLIC_MAX_AGE_MIN = U054_AGED_PAIR_MIN
+U049_PARABOLIC_H1_PCT = 45.0
+U049_PARABOLIC_M5_PCT = 30.0
+
+
+def faucet_hard_gate_veto(vel: Optional[Mapping[str, Any]], rules: Mapping[str, Any]) -> Optional[str]:
+    """Block FAUCET_ON boost_faucet when refill/chase prey signals present (cycle-2 sample-backed)."""
+    if not rules.get("faucet_hard_gate_enabled"):
+        return None
+    if not vel:
+        return "FAUCET_GATE_NO_VEL"
+    if str(vel.get("phase") or "") != "FAUCET_ON":
+        return None
+    min_h1 = float(rules.get("faucet_entry_min_h1_pct") if rules.get("faucet_entry_min_h1_pct") is not None else 0.0)
+    min_bs = float(rules.get("faucet_entry_min_buy_sell_m5") or 1.45)
+    min_age = float(rules.get("faucet_entry_min_pair_age_min") or 15.0)
+    h1 = float(vel.get("h1_pct") or 0)
+    bs = float(vel.get("buy_sell_m5") or 0)
+    age = float(vel.get("pair_age_min") or 0)
+    if h1 <= min_h1:
+        return f"FAUCET_GATE_H1<={min_h1}"
+    if bs < min_bs:
+        return f"FAUCET_GATE_BS<{min_bs}"
+    if age < min_age:
+        return f"FAUCET_GATE_AGE<{min_age}"
+    return None
+
+
+def faucet_entry_quality_veto(
+    vel: Optional[Mapping[str, Any]],
+    *,
+    entry_score: float,
+    boost_amount: Any,
+    entry_pattern: str = "boost_faucet",
+) -> Optional[str]:
+    """U-050/U-051: reject marginal or ancient FAUCET_ON boost_faucet entries."""
+    if str(entry_pattern or "") != "boost_faucet":
+        return None
+    phase = str((vel or {}).get("phase") or "")
+    if phase != "FAUCET_ON":
+        return None
+    age = float((vel or {}).get("pair_age_min") or 0)
+    if age > U050_MAX_PAIR_AGE_MIN:
+        return f"U-050 pair_age={age:.0f}m>{U050_MAX_PAIR_AGE_MIN:.0f}m"
+    try:
+        boost = float(boost_amount) if boost_amount is not None else None
+    except (TypeError, ValueError):
+        boost = None
+    if float(entry_score) < U051_MAX_SCORE and boost is not None and boost <= U051_MAX_BOOST:
+        return f"U-051 score={float(entry_score):.3f}<{U051_MAX_SCORE} boost={boost:.0f}<={U051_MAX_BOOST:.0f}"
+    # U-054: aged pair + floor boost + marginal score → weak_faucet prey (HOWL −7.29 @ cycle-3)
+    if (
+        age > U054_AGED_PAIR_MIN
+        and boost is not None
+        and boost <= U051_MAX_BOOST
+        and float(entry_score) <= U054_MAX_SCORE
+    ):
+        return (
+            f"U-054 aged={age:.0f}m>{U054_AGED_PAIR_MIN:.0f}m "
+            f"boost={boost:.0f}<={U051_MAX_BOOST:.0f} score={float(entry_score):.3f}<={U054_MAX_SCORE}"
+        )
+    # U-049: parabolic h1/m5 on mid-aged FAUCET (T-CODE-009 gap at age 60–2880m)
+    h1 = float((vel or {}).get("h1_pct") or 0)
+    m5 = float((vel or {}).get("m5_pct") or 0)
+    if U049_PARABOLIC_MIN_AGE_MIN <= age < U049_PARABOLIC_MAX_AGE_MIN:
+        if h1 > U049_PARABOLIC_H1_PCT:
+            return f"U-049 parabolic_h1={h1:.1f}>{U049_PARABOLIC_H1_PCT} age={age:.0f}m"
+        if m5 > U049_PARABOLIC_M5_PCT:
+            return f"U-049 parabolic_m5={m5:.1f}>{U049_PARABOLIC_M5_PCT} age={age:.0f}m"
+    return None
+
+
+def cycle_new_opens(book: Mapping[str, Any]) -> int:
+    """Opens in current 48h paper cycle (U-050 bundle: true max_new_per_cycle)."""
+    if "cycle_new_opens" in book:
+        return int(book.get("cycle_new_opens") or 0)
+    return 0
+
+
+def ensure_cycle_open_counter(book: MutableMapping[str, Any]) -> None:
+    """Initialize cycle_new_opens after deploy; 0 = resume trading post H-MEME-141 fix."""
+    if "cycle_new_opens" not in book:
+        book["cycle_new_opens"] = 0
+
+
+def record_cycle_open(book: MutableMapping[str, Any]) -> None:
+    """Increment 48h-cycle open counter after a successful meme entry."""
+    ensure_cycle_open_counter(book)
+    book["cycle_new_opens"] = int(book.get("cycle_new_opens") or 0) + 1
+
+
+def paper_cycle_can_open(book: Mapping[str, Any], rules: Mapping[str, Any]) -> Tuple[bool, str]:
+    """Enforce max_new_per_cycle as one open per 48h paper cycle."""
+    max_new = int(rules.get("max_new_per_cycle") or 1)
+    n = cycle_new_opens(book)
+    if n >= max_new:
+        return False, f"max_new_per_cycle {n}>={max_new}"
+    return True, "ok"
+
+
+def sync_book_rules_from_policy(book: Dict[str, Any], rules: Mapping[str, Any]) -> None:
+    """Pin hot-path thresholds from active policy; book keeps adapt metadata (rolling_20, tune_note, …)."""
+    br = book.setdefault("rules", {})
+    for key in REQUIRED_KEYS:
+        if key in rules:
+            br[key] = rules[key]
+    for key in FAUCET_GATE_KEYS:
+        if key in rules:
+            br[key] = rules[key]
+    for key in MID_CUP_SCALE_KEYS:
+        if key in rules:
+            br[key] = rules[key]
 
 
 def entries_enabled() -> Tuple[bool, str]:

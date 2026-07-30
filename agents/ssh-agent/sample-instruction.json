@@ -1,0 +1,11 @@
+{
+  "id": "2026-05-30T14-45-00-instruction-001",
+  "timestamp": "2026-05-30T14:45:00Z",
+  "source": "server-organizer",
+  "priority": "high",
+  "action": "research",
+  "target": "current-hetzner-sync-and-ssh-agent-status",
+  "details": "Confirm that the SSH Agent restricted command handler is installed and working on the Hetzner server. Verify that the local fetch script can successfully list and retrieve pending instructions. Report back any issues with key restrictions or directory permissions.",
+  "deadline": "2026-05-31T12:00:00Z",
+  "context": "Initial bootstrap test for SSH Agent instruction retrieval channel between local and server Organizer instances."
+}

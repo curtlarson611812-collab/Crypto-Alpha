@@ -384,6 +384,50 @@ class WarmStore:
 
 # --- Compaction ---------------------------------------------------------------
 
+REGIME_PATH = ROOT / "hot" / "arb" / "regime.json"
+
+
+def _best_arb_from_regime() -> Dict[str, Any]:
+    """U-048: prefer fresh arb regime over stale sense cache."""
+    if not REGIME_PATH.exists():
+        return {}
+    try:
+        doc = json.loads(REGIME_PATH.read_text())
+    except Exception:
+        return {}
+    val = doc.get("value") if isinstance(doc.get("value"), dict) else doc
+    if not isinstance(val, dict):
+        return {}
+    best = val.get("best") or {}
+    out: Dict[str, Any] = {}
+    if val.get("best_net_bps") is not None:
+        out["best_net_bps"] = val["best_net_bps"]
+    if val.get("regime"):
+        out["regime"] = val["regime"]
+    if best.get("pair"):
+        out["head_pair"] = best.get("pair")
+        out["head_route"] = f"{best.get('buy_venue')}→{best.get('sell_venue')}"
+    out["regime_ts"] = val.get("ts") or doc.get("ts")
+    return out
+
+
+def _merge_arb_with_regime(arb: Dict[str, Any]) -> Dict[str, Any]:
+    """Overlay regime.json best_net_bps when present (compact SSOT)."""
+    merged = dict(arb or {})
+    regime = _best_arb_from_regime()
+    if regime.get("best_net_bps") is not None:
+        merged["best_net_bps"] = regime["best_net_bps"]
+    if regime.get("regime"):
+        merged["regime"] = regime["regime"]
+    if regime.get("head_pair"):
+        merged["head_pair"] = regime["head_pair"]
+    if regime.get("head_route"):
+        merged["head_route"] = regime["head_route"]
+    if regime.get("regime_ts"):
+        merged["regime_ts"] = regime["regime_ts"]
+    return merged
+
+
 def compact_market_state(
     sense: Optional[Dict[str, Any]] = None,
     arb: Optional[Dict[str, Any]] = None,
@@ -409,6 +453,7 @@ def compact_market_state(
                 }
             except Exception:
                 pass
+    arb = _merge_arb_with_regime(arb)
     meme = sense.get("meme") or {}
     patterns = warm.pattern_stats()[:8] if warm else []
     recent = warm.query_lessons("", limit=8) if warm else []

@@ -1,0 +1,100 @@
+services:
+  # Public marketing site (SEO-optimized landing pages, blogs, product highlights, etc.)
+  public:
+    image: nginx:alpine
+    container_name: ideaspawn-public
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/public.conf:/etc/nginx/conf.d/default.conf:ro
+      - ../public-site:/usr/share/nginx/html:ro
+      - ./nginx/ssl:/etc/nginx/ssl:ro   # Optional: for direct SSL (we'll use Cloudflare mostly)
+    networks:
+      - ideaspawn
+
+  # MoneyTree Admin (Dashboard + Organizer tools) - NOT exposed publicly
+  admin:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.admin
+    container_name: ideaspawn-admin
+    restart: unless-stopped
+    user: "1000:1000"  # non-root (curt on host) to prevent INCIDENT-001 root-owned files in rw /data/state volume; uid 1000 exists in slim image (numeric ok); any writes (active.json etc) now curt:curt. Per 0000/0015 hygiene + 00:30 tactical DR-216 + paths/SSOT. ToT-219: this uid now also enables /home/curt home dir (prepped in Dockerfile) + ro mount of host /home/curt/.grok for real grok --yolo review interject inside container (OPM P0 778867/224358/10x/channel L2). See branch 004 report + app.py:1259.
+    environment:
+      - PYTHONUNBUFFERED=1
+      - MT_STATE=/data/state
+      - MT_SRC=/app
+      - HOME=/home/curt
+      - PATH=/home/curt/.grok/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/sbin
+    volumes:
+      - ..:/app
+      - /data/state:/data/state:rw   # rw needed for admin to publish instructions to pending/ (channel to Operator/Local), write orders, etc. Other services keep ro.
+      - /data/reports:/data/reports:ro
+      - /data:/data:ro  # for creative/artifacts if needed (ro for safety)
+      - /home/curt/.grok:/home/curt/.grok:rw   # ToT-219 real --yolo review interject: makes /home/curt/.grok (incl downloads/ for grok-0.2.20 binary + bin/grok symlink) available inside ideaspawn-admin at runtime for uid 1000; paired with Dockerfile.admin PATH/home prep + app.py:1259 robust discovery (from 003). rw (not ro) to allow grok CLI to create sessions/logs inside its dir (os error 30 ro fs otherwise); writes as uid1000=curt on host (consistent ownership, like /data/state rw for publish). 0b/SAFE per DR-218/039/AGENTS:271 (tool state, not our guarded data); no image bloat. Enables full real ServerGROK review hotbutton (ToT branches A:OPM-006/778867 P0 + 224358 ws-val + 10x + channel L2) inside container. See branch 004 report + compose:24.
+    networks:
+      ideaspawn:
+      moneytree:
+        aliases:
+          - dashboard
+    # No host ports exposed — mt.ideaspawn.ai tunnel targets dashboard:8080 (socat → uvicorn:8000)
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+  # Cloudflare Tunnel - exposes only the admin securely
+  fulfillment:
+    image: python:3.12-alpine
+    container_name: ideaspawn-fulfillment
+    restart: unless-stopped
+    networks:
+      - ideaspawn
+    environment:
+      - PRODUCTS_ROOT=/products
+      - FULFILLMENT_STATE=/state/fulfillment
+      - INBOX_ROOT=/state/inbox
+      - FULFILLMENT_PORT=8788
+      - FULFILLMENT_PUBLIC_BASE=https://ideaspawn.ai
+      - FULFILLMENT_FROM=${FULFILLMENT_FROM:-orders@ideaspawn.ai}
+      - FULFILLMENT_REPLY_TO=${FULFILLMENT_REPLY_TO:-moneytreescout@ideaspawn.ai}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASS=${SMTP_PASS:-}
+      - FULFILLMENT_SECRET=${FULFILLMENT_SECRET:-}
+    volumes:
+      - /data/public/products:/products:ro
+      - /data/state:/state
+      - ../scripts/ideaspawn-paypal-fulfillment.py:/app/fulfillment.py:ro
+    command: ["python3", "/app/fulfillment.py", "serve"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8788/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: ideaspawn-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    networks:
+      - ideaspawn
+      - moneytree
+    depends_on:
+      - admin
+
+networks:
+  ideaspawn:
+    driver: bridge
+  moneytree:
+    external: true
+    name: moneytree_moneytree

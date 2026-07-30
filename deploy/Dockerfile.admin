@@ -1,0 +1,41 @@
+FROM python:3.12-slim
+
+# ToT-219 (impl-docker-support-004 + branch 003 robust discovery): prep /home/curt owned by 1000 (so compose user:1000:1000 at runtime has home) + set PATH so /home/curt/.grok/bin/grok (from ro volume mount of host .grok incl downloads/ for 0.2.20 binary + bin/grok symlink) is discoverable via shutil.which("grok") or fallback in app.py:1259. Enables real `grok -p ... --yolo` interject for ServerGROK Review hotbutton inside ideaspawn-admin container (ToT-structured prompt with OPM-006 P0 / 778867 L2 CapCut / 224358 ws-val / 10x / channel L2 branches). Runtime mount only (no COPY of large downloads/binary; keeps image slim per Dockerfile:1 slim + AGENTS 0b/DR-218). chown || true safe (build runs as root); volume overlay at runtime provides content. See full branch 004 report (cites compose:24, app.py:1122-1328/1259, AGENTS:96/160/267, DR-218).
+RUN mkdir -p /home/curt && chown 1000:1000 /home/curt || true
+ENV PATH="/home/curt/.grok/bin:${PATH}"
+
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    curl \
+    socat \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy requirements if you have one (recommended)
+# COPY requirements.txt .
+# RUN pip install --no-cache-dir -r requirements.txt
+
+# For now, install common dependencies we know the project uses
+RUN pip install --no-cache-dir \
+    fastapi \
+    uvicorn[standard] \
+    jinja2 \
+    python-multipart \
+    starlette \
+    requests \
+    web3 \
+    eth-account \
+    solders
+
+# Copy the entire project
+COPY . .
+
+# Expose the app port (8000) and the legacy tunnel target port (8080 via proxy for mt.ideaspawn.ai compatibility)
+EXPOSE 8000
+EXPOSE 8080
+
+# Start a background TCP proxy for the tunnel (dashboard:8080 -> app on 8000) then the uvicorn server.
+# This keeps the live dev volume-mounted code working for the public https://mt.ideaspawn.ai without changing the remote tunnel config.
+CMD sh -c 'socat TCP-LISTEN:8080,reuseaddr,fork TCP:127.0.0.1:8000 & uvicorn dashboard.app:app --host 0.0.0.0 --port 8000'

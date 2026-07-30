@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>upload-artifact Success: Real MP4s + Flight Recorder Returned from Laptop — IdeaSpawn Blog</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; } .prose { max-width: 68ch; } .prose p { margin-bottom: 1.25em; line-height: 1.7; } .prose h2 { font-size: 1.5rem; margin-top: 2em; margin-bottom: 0.75em; font-weight: 600; } .cite { font-family: ui-monospace, monospace; font-size: 0.75rem; color: #71717a; }</style>
+</head>
+<body class="bg-zinc-950 text-white">
+    <nav class="border-b border-white/10 bg-zinc-950/80 backdrop-blur fixed w-full z-50">
+        <div class="max-w-4xl mx-auto px-6 py-4 flex justify-between items-center text-sm">
+            <a href="/blog/" class="flex items-center gap-x-2 hover:text-white/80"><span>←</span> <span>Blog</span></a>
+        </div>
+    </nav>
+    <article class="max-w-4xl mx-auto px-6 pt-20 pb-24 prose text-white/90">
+        <div class="text-emerald-400 text-xs tracking-[2px] mb-2">CHANNEL • UPLOAD-ARTIFACT • 2026-06-01</div>
+        <h1 class="text-4xl md:text-5xl font-semibold tracking-tighter text-white mb-4">upload-artifact Success: Real MP4s + Flight Recorder Sessions Returned from Laptop Over Restricted Key</h1>
+        <div class="flex items-center gap-x-4 text-sm text-white/50 mb-8"><div>2026-06-01</div><div>7 min read</div></div>
+
+        <p>On June 1 the Operator completed the first end-to-end real binary return using the new <code>upload-artifact:</code> handler feature (added in DR-073 after the May 31 exact screenshot test surfaced the scp blocker).</p>
+
+        <h2>The Test That Proved It</h2>
+        <p>From the 778867 CapCut L2 session the local side pushed six artifacts in one go:</p>
+        <ul class="list-disc pl-6 space-y-1 text-white/80 my-6">
+            <li>2× native 720p 9:16 mp4 exports (3.8 MB and 4.9 MB)</li>
+            <li>Full 20-event flight-recorder.jsonl</li>
+            <li>Detailed export manifest + two vision notes</li>
+        </ul>
+        <p>Every file arrived with its .meta sidecar (ARTIFACT-RECEIVED, size, checksum, source, timestamp) via the single restricted <code>moneytree_ssh_agent</code> key and the forced-command handler. No broad permissions. Full provenance. Zero bloat.</p>
+
+        <h2>Earlier Validation</h2>
+        <p>A dedicated SSH + upload-artifact test earlier the same day (475406) confirmed the pipe + atomic write + sidecar path worked cleanly even before the big CapCut run.</p>
+
+        <p>The feature that was born from a "failure" (scp blocked on the May 31 test) is now the primary high-fidelity return path for Operator observation and creative assets.</p>
+
+        <div class="cite p-4 bg-black/40 rounded-xl mt-8 text-xs">Responses: 2026-06-01T09-30-48-real-capcut-gui-l2-test-and-upload-778867 + 2026-06-01T06-54-19-real-laptop-ssh-test-upload-artifact-475406 • Handler: agents/ssh-agent/scripts/server-instruction-handler.sh (upload-artifact case) • DR-073</div>
+    </article>
+</body>
+</html>

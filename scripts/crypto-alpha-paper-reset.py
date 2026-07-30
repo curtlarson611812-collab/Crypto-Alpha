@@ -21,6 +21,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import crypto_alpha_io as caio
+import crypto_alpha_pilots as pilots_mod
 import crypto_alpha_rules as rules_mod
 
 ROOT = Path(os.environ.get("MT_ALPHA_ROOT", "/data/state/knowledge/crypto-alpha"))
@@ -70,7 +71,7 @@ CYCLE2_BOOK_EXTRAS: Dict[str, Any] = {
 CYCLE2_STATE_FILES: Dict[str, Path] = {
     "watchlist": PAPER / "watchlist.json",
     "engine_state": PAPER / "engine-state.json",
-    "entry_journal": PAPER / "entry-journal.jsonl",
+    "entry_journal": PAPER / "entry-journal.json",
     "candidate_decisions": PAPER / "candidate-decisions.jsonl",
 }
 
@@ -185,6 +186,9 @@ def activate_materialized_policy(
     def _write() -> None:
         caio.atomic_write_json(path, document)
         caio.atomic_write_json(ACTIVE_POLICY_PATH, ptr)
+        # Policy safety check rejects group/world-writable files (umask 002 → 664).
+        os.chmod(path, 0o644)
+        os.chmod(ACTIVE_POLICY_PATH, 0o644)
 
     caio.with_file_lock(RESET_LOCK, _write, timeout_s=30.0)
     return path
@@ -251,11 +255,46 @@ def fresh_meme_book(cycle: int, rules: Dict[str, Any], paper_equity: float = 500
         "cash_usdc": paper_equity,
         "max_positions": max_pos,
         "max_per_position_usdc": max_per,
+        "cycle_new_opens": 0,
         "rules": book_rules,
         "open": [],
         "closed": [],
         "stats": {"trades": 0, "wins": 0, "losses": 0, "net_pnl_usdc": 0.0},
     }
+
+
+def resolve_target_reset_at(cfg: Dict[str, Any], manifest: Dict[str, Any]) -> Optional[str]:
+    """Prefer manifest; fall back to arb config (U-052)."""
+    return manifest.get("target_reset_at") or (cfg.get("paper_cycle") or {}).get("target_reset_at") or (
+        cfg.get("paper_cycle") or {}
+    ).get("target_reset_utc")
+
+
+def sync_arb_config_cycle_target(cfg: Dict[str, Any], manifest: Dict[str, Any]) -> bool:
+    """U-052: Keep arb-paper-config paper_cycle target aligned with cycle-manifest."""
+    target = manifest.get("target_reset_at")
+    if not target:
+        return False
+    pc = cfg.setdefault("paper_cycle", {})
+    old = pc.get("target_reset_at") or pc.get("target_reset_utc")
+    changed = old != target
+    pc["target_reset_at"] = target
+    pc.pop("target_reset_utc", None)
+    if manifest.get("current_cycle") is not None:
+        pc["current_cycle"] = manifest["current_cycle"]
+    if manifest.get("cycle_started_at"):
+        pc["cycle_started_at"] = manifest["cycle_started_at"]
+    return changed
+
+
+def cycle_runtime_h(started_at: Optional[str]) -> Optional[float]:
+    if not started_at:
+        return None
+    try:
+        dt = datetime.fromisoformat(str(started_at).replace("Z", "+00:00"))
+        return (datetime.now(timezone.utc) - dt).total_seconds() / 3600.0
+    except Exception:
+        return None
 
 
 def clear_cycle2_runtime_state(archive_dir: Path, dry_run: bool) -> Dict[str, List[str]]:
@@ -277,6 +316,8 @@ def clear_cycle2_runtime_state(archive_dir: Path, dry_run: bool) -> Dict[str, Li
             continue
         if path.suffix == ".jsonl":
             path.write_text("")
+        elif name == "entry_journal":
+            caio.atomic_write_json(path, {"schema_version": "1.0", "records": []})
         else:
             empty: Dict[str, Any] = {
                 "schema_version": "1.0",
@@ -383,6 +424,19 @@ def run_reset(reason: str, dry_run: bool, force: bool) -> Dict[str, Any]:
     arb_state = load_json(state_path) if state_path.exists() else {}
     meme_book = load_json(MEME_BOOK) if MEME_BOOK.exists() else {}
 
+    # U-053: guard runtime before any flatten — spurious reset must not close opens.
+    started = arb_state.get("started_at") or manifest.get("cycle_started_at")
+    runtime_h = cycle_runtime_h(str(started) if started else None)
+    min_runtime = float(cfg.get("proven_gate", {}).get("min_runtime_h", 48))
+    if runtime_h is not None and not force and not dry_run:
+        if runtime_h < min_runtime - 0.5:
+            return {
+                "ok": False,
+                "error": "runtime_below_48h",
+                "runtime_h": round(runtime_h, 2),
+                "hint": "use --force if owner explicitly resets early",
+            }
+
     flattened = 0
     if (meme_book.get("open") or []) and not dry_run:
         flattened = flatten_meme_opens(meme_book)
@@ -390,19 +444,8 @@ def run_reset(reason: str, dry_run: bool, force: bool) -> Dict[str, Any]:
 
     meme_summary = summarize_meme(meme_book)
     arb_summary = summarize_arb(arb_state)
-
-    started = arb_state.get("started_at") or manifest.get("cycle_started_at")
-    if started and not force and not dry_run:
-        dt = datetime.fromisoformat(str(started).replace("Z", "+00:00"))
-        runtime_h = (datetime.now(timezone.utc) - dt).total_seconds() / 3600.0
+    if runtime_h is not None:
         arb_summary["runtime_h"] = round(runtime_h, 2)
-        if runtime_h < float(cfg.get("proven_gate", {}).get("min_runtime_h", 48)) - 0.5:
-            return {
-                "ok": False,
-                "error": "runtime_below_48h",
-                "runtime_h": round(runtime_h, 2),
-                "hint": "use --force if owner explicitly resets early",
-            }
 
     open_n = meme_summary["open_n"]
     if open_n and not force and not dry_run:
@@ -454,7 +497,25 @@ def run_reset(reason: str, dry_run: bool, force: bool) -> Dict[str, Any]:
     result["policy_path"] = str(activated_path)
 
     new_meme = fresh_meme_book(next_cycle, policy_doc["rules"], paper_equity_meme)
+    new_meme["pilot_id"] = "A"
+    new_meme["pilot_slug"] = "control"
+    new_meme["pilot_label"] = "Control K3/15"
     save_json(MEME_BOOK, new_meme)
+    parallel = pilots_mod.reset_parallel_pilots(
+        cycle=next_cycle,
+        base_rules=policy_doc["rules"],
+        paper_equity=paper_equity_meme,
+    )
+    result["parallel_pilots"] = parallel
+    pilots_mod.save_manifest(
+        {
+            "schema_version": "1.0",
+            "started_at": iso(),
+            "paper_equity_usdc": paper_equity_meme,
+            "pilots": pilots_mod.PILOT_SPECS,
+            "notes": "Phase 1 parallel paper — reset with cycle",
+        }
+    )
     new_arb = fresh_arb_state(paper_equity_arb)
     new_arb["paper_cycle"] = next_cycle
     save_json(state_path, new_arb)
@@ -473,7 +534,6 @@ def run_reset(reason: str, dry_run: bool, force: bool) -> Dict[str, Any]:
             "active_policy_hash": policy_hash,
         }
     )
-    save_json(ARB_CFG, cfg)
 
     manifest["current_cycle"] = next_cycle
     manifest["cycle_started_at"] = new_arb["started_at"]
@@ -500,6 +560,9 @@ def run_reset(reason: str, dry_run: bool, force: bool) -> Dict[str, Any]:
             "auto_reset_authorized": False,
         }
     save_json(MANIFEST, manifest)
+    # U-052: mirror target into arb config so reset_due() does not fire early.
+    sync_arb_config_cycle_target(cfg, manifest)
+    save_json(ARB_CFG, cfg)
 
     state_clear = clear_cycle2_runtime_state(archive_path, dry_run=False)
     result["cleared_state"] = state_clear
@@ -520,7 +583,30 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true", help="Summarize only; no writes")
     ap.add_argument("--force", action="store_true", help="Skip 48h / open-position guards")
     ap.add_argument("--reason", default="scheduled_48h", help="Audit reason string")
+    ap.add_argument(
+        "--sync-target",
+        action="store_true",
+        help="U-052: sync arb-paper-config target_reset_at from cycle-manifest (no reset)",
+    )
     args = ap.parse_args()
+    if args.sync_target:
+        cfg = load_json(ARB_CFG)
+        manifest = load_manifest()
+        changed = sync_arb_config_cycle_target(cfg, manifest)
+        if changed:
+            save_json(ARB_CFG, cfg)
+        print(
+            json.dumps(
+                {
+                    "ok": True,
+                    "sync_target": True,
+                    "changed": changed,
+                    "target_reset_at": resolve_target_reset_at(cfg, manifest),
+                },
+                indent=2,
+            )
+        )
+        return 0
     out = run_reset(args.reason, args.dry_run, args.force)
     print(json.dumps(out, indent=2))
     return 0 if out.get("ok") else 1

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Agents • MoneyTree</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌳</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style> body { font-family: system-ui, -apple-system, sans-serif; } .agent-card { transition: all .1s ease; } .agent-card:hover { transform: translateY(-1px); box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.3); } </style>
+</head>
+<body class="bg-zinc-950 text-zinc-200">
+    <div class="max-w-7xl mx-auto p-6">
+        <!-- Nav -->
+        <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2 text-sm">
+                <a href="/" class="px-3 py-1 rounded-xl bg-zinc-900 border border-zinc-700 hover:border-emerald-600">← Overview</a>
+                <a href="/agents" class="px-3 py-1 rounded-xl bg-emerald-900/70 border border-emerald-600 text-emerald-200 font-medium">🌳 Active Agents</a>
+                <a href="/reports" class="px-3 py-1 rounded-xl bg-sky-900/60 border border-sky-700 hover:border-sky-400">📄 Reports</a>
+                <a href="/ledger" class="px-3 py-1 rounded-xl bg-amber-900/60 border border-amber-700 hover:border-amber-400 text-amber-200">📒 Live Ledger</a>
+            </div>
+            <div class="text-[10px] text-emerald-400 font-mono">LIVE from /data/state/agents/active.json • {{ full_agents.active_agents_count }} agents • no placeholders</div>
+        </div>
+
+        <div class="flex items-center justify-between mb-3">
+            <div>
+                <h1 class="text-3xl font-semibold tracking-tight flex items-center gap-3">🌳 Active Sub-Agents <span class="text-sm px-2 py-0.5 rounded bg-emerald-900/50 text-emerald-300 border border-emerald-700">LIVE ToT REGISTRY</span></h1>
+                <p class="text-zinc-500 text-sm">Full tree from active.json (SSOT). Includes core infra + opm-006-product-dev (IN_PROGRESS, PRODUCT_DEV_MODE), operator-agent (L2), 100x-scaling-tree-archive (ARCHIVED), revenue-metric-clarification-9914 (ARCHIVED), admin-dashboard-control-panel, money-tree-organizer-sustain. Stuck auto-detected via active_agents.py.</p>
+            </div>
+            <div class="text-right">
+                <div class="text-2xl font-semibold text-emerald-400">{{ full_agents.active_agents_count }}</div>
+                <div class="text-xs text-zinc-500">active / total {{ full_agents.total_agents }}</div>
+                {% if full_agents.stuck_count %}<div class="text-[10px] text-red-400">{{ full_agents.stuck_count }} stuck (auto-resolved in hygiene)</div>{% endif %}
+            </div>
+        </div>
+
+        <!-- Quick ServerGROK + triggers bar (real, integrated) -->
+        <div class="mb-4 bg-violet-950/40 border border-violet-800/60 rounded-2xl p-4">
+            <div class="flex flex-wrap items-center gap-2 text-xs">
+                <button onclick="runServerGROKReview(false)" class="px-3 py-1.5 bg-violet-900/70 hover:bg-violet-800 rounded-xl border border-violet-600">📊 Get Full Live State</button>
+                <button onclick="runServerGROKReview(true)" class="px-3 py-1.5 bg-violet-600 hover:bg-violet-500 rounded-xl border border-violet-400">🚀 Full State + Real --yolo Review</button>
+                <button onclick="publishHighValueInstr('opm006')" class="px-3 py-1.5 bg-amber-900/70 hover:bg-amber-800 rounded-xl border border-amber-600">📦 Publish OPM-006 Product Instr (high)</button>
+                <button onclick="triggerRealAction('state-hygiene-reviewer')" class="px-3 py-1.5 bg-emerald-900/60 hover:bg-emerald-800 rounded-xl border border-emerald-700">Run Hygiene (updates tree)</button>
+                <button onclick="triggerRealAction('run-due')" class="px-3 py-1.5 bg-emerald-900/60 hover:bg-emerald-800 rounded-xl border border-emerald-700">Run Due</button>
+                <a href="/reports" class="ml-auto text-sky-400 underline text-xs">View all live reports &amp; DRs →</a>
+            </div>
+            <div id="review-result" class="hidden mt-3 p-3 bg-zinc-950 border border-zinc-800 rounded-xl text-xs max-h-[420px] overflow-auto prose prose-invert prose-sm"></div>
+        </div>
+
+        <!-- Filters -->
+        <div class="flex flex-wrap gap-2 mb-3 items-center bg-zinc-900 border border-zinc-800 rounded-xl p-3 text-sm">
+            <input id="agent-search" type="text" placeholder="Search id / task / notes..." class="flex-1 min-w-[220px] bg-zinc-950 border border-zinc-700 px-3 py-1 rounded-lg text-sm" onkeyup="filterAgents()">
+            <select id="agent-status" onchange="filterAgents()" class="bg-zinc-950 border border-zinc-700 px-2 py-1 rounded-lg text-sm">
+                <option value="">All statuses</option>
+                <option>IN_PROGRESS</option>
+                <option>ARCHIVED</option>
+                <option>active</option>
+                <option>SUSTAIN</option>
+                <option>RESEARCHING</option>
+                <option>COMPLETED</option>
+            </select>
+            <select id="agent-parent" onchange="filterAgents()" class="bg-zinc-950 border border-zinc-700 px-2 py-1 rounded-lg text-sm">
+                <option value="">All parents</option>
+                <option value="organizer">organizer</option>
+                <option value="opm">opm / 006</option>
+            </select>
+            <button onclick="clearFilters()" class="px-2 py-1 bg-zinc-800 rounded text-xs border border-zinc-700">Clear</button>
+            <div class="ml-auto text-[10px] text-zinc-500">Click any card for full detail modal (artifacts + per-agent reports via /api/report)</div>
+        </div>
+
+        <!-- Agents Grid (live) -->
+        <div id="agents-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            {% for agent in full_agents.active_agents %}
+            {% set status = (agent.status or 'active') | upper %}
+            {% set status_class = {
+                'IN_PROGRESS': 'bg-emerald-500/20 text-emerald-400 border-emerald-700',
+                'ARCHIVED': 'bg-zinc-700/30 text-zinc-400 border-zinc-600',
+                'SUSTAIN': 'bg-sky-900/30 text-sky-400 border-sky-700',
+                'ACTIVE': 'bg-blue-500/20 text-blue-400 border-blue-700',
+                'RESEARCHING': 'bg-blue-500/20 text-blue-400 border-blue-700'
+            }.get(status, 'bg-zinc-500/20 text-zinc-400 border-zinc-700') %}
+            <div class="agent-card bg-zinc-900 border border-zinc-800 hover:border-emerald-600/60 rounded-xl p-4 text-sm cursor-pointer"
+                 data-id="{{ agent.id }}"
+                 data-status="{{ status }}"
+                 data-parent="{{ agent.parent or '' }}"
+                 data-task="{{ (agent.current_task or '') | lower }}"
+                 data-notes="{{ (agent.notes_preview or '') | lower }}"
+                 onclick="showAgentDetail('{{ agent.id }}')">
+                <div class="flex items-start justify-between mb-2">
+                    <div class="font-semibold text-zinc-100 pr-2">{{ agent.display_name or agent.id }}</div>
+                    <div class="text-[10px] px-2 py-0.5 rounded border {{ status_class }} whitespace-nowrap">{{ status }}</div>
+                </div>
+                <div class="text-[10px] text-zinc-500 mb-1">Parent: <span class="text-zinc-400">{{ agent.parent or 'root' }}</span>{% if agent.level %} • L{{ agent.level }}{% endif %}</div>
+                {% if agent.current_task %}
+                <div class="text-zinc-300 text-xs mb-1.5 line-clamp-2">{{ agent.current_task | truncate(160) }}</div>
+                {% endif %}
+                {% if agent.progress %}
+                <div class="text-emerald-400 text-xs mb-1">Progress: {{ agent.progress }}</div>
+                {% endif %}
+                {% if agent.notes_preview %}
+                <div class="text-[10px] text-zinc-400 mt-1 border-t border-zinc-800 pt-1">{{ agent.notes_preview | truncate(110) }}</div>
+                {% endif %}
+                {% if agent.key_artifacts %}
+                <div class="mt-2 flex flex-wrap gap-1">
+                    {% for art in agent.key_artifacts[:3] %}
+                    <span class="inline-block text-[9px] px-1.5 py-px bg-zinc-950 border border-zinc-700 rounded font-mono">{{ (art.path or art) | replace('state/creative/','') | truncate(22) }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="mt-2 text-[10px] text-zinc-500 flex justify-between">
+                    <span>{{ agent.last_update[:16] if agent.last_update else '—' }}</span>
+                    <span class="text-emerald-400">details →</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if not full_agents.active_agents %}
+        <div class="text-zinc-500 italic py-8">No agents in registry. Run organizer or state-hygiene-reviewer to populate.</div>
+        {% endif %}
+
+        <div class="mt-4 text-xs text-zinc-500">
+            Source: /data/state/agents/active.json (updated {{ full_agents.last_updated or 'recently' }}) • 
+            <a href="/api/active-agents" target="_blank" class="underline">JSON</a> • 
+            <a href="/api/full-state" target="_blank" class="underline">full-state</a> • 
+            Stuck detection + auto-resolve in organizer/active_agents.py (detect_stuck_agents).
+            Real data only — no demo phantoms.
+        </div>
+
+        <!-- Mini terminal for actions on this page -->
+        <div class="mt-6">
+            <div class="text-xs font-semibold mb-1 text-zinc-400">Organizer Terminal (actions from this page)</div>
+            <div id="terminal-output" class="bg-black border border-zinc-800 rounded-xl p-3 text-xs font-mono h-40 overflow-auto whitespace-pre-wrap"></div>
+        </div>
+    </div>
+
+    <!-- Reused Agent Detail Modal (same as overview; supports artifacts + live reports load) -->
+    <div id="agent-modal" onclick="if (event.target.id === 'agent-modal') hideAgentDetail()" 
+         class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-zinc-900 border border-zinc-700 rounded-2xl max-w-3xl w-full max-h-[85vh] overflow-hidden flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-zinc-700 bg-zinc-950">
+                <div>
+                    <div id="modal-agent-name" class="font-semibold text-lg text-zinc-100"></div>
+                    <div id="modal-agent-meta" class="text-xs text-zinc-500 mt-0.5"></div>
+                </div>
+                <button onclick="hideAgentDetail()" class="text-zinc-400 hover:text-zinc-200 text-2xl leading-none px-2">×</button>
+            </div>
+            <div class="p-6 overflow-auto flex-1 prose prose-invert prose-sm max-w-none">
+                <div id="modal-agent-body" class="text-zinc-200"></div>
+            </div>
+            <div class="px-6 py-3 border-t border-zinc-700 bg-zinc-950 flex justify-between items-center text-xs">
+                <div id="modal-agent-status" class="font-mono"></div>
+                <button onclick="hideAgentDetail()" class="px-3 py-1 bg-zinc-800 hover:bg-zinc-700 rounded text-zinc-300">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let activeAgentsCache = null;
+        async function fetchActiveAgents() {
+            if (activeAgentsCache) return activeAgentsCache;
+            try {
+                const res = await fetch('/api/active-agents');
+                activeAgentsCache = await res.json();
+                return activeAgentsCache;
+            } catch (e) { console.error(e); return null; }
+        }
+        async function showAgentDetail(agentId) {
+            const data = await fetchActiveAgents();
+            if (!data || !data.active_agents) return;
+            const agent = (data.active_agents || []).find(a => a.id === agentId) || ({{ full_agents.active_agents | tojson }} || []).find(a => a.id === agentId);
+            if (!agent) return;
+            document.getElementById('modal-agent-name').textContent = agent.display_name || agent.id;
+            const meta = [agent.parent ? `Parent: ${agent.parent}` : '', agent.status ? `Status: ${agent.status}` : '', agent.progress ? `Progress: ${agent.progress}` : ''].filter(Boolean).join(' • ');
+            document.getElementById('modal-agent-meta').textContent = meta;
+            const bodyEl = document.getElementById('modal-agent-body');
+            bodyEl.innerHTML = '';
+            const info = `<div class="mb-3 text-xs text-zinc-400 space-y-1">
+                ${agent.current_task ? `<div><strong>Task:</strong> ${agent.current_task}</div>` : ''}
+                ${agent.notes_preview ? `<div><strong>Notes:</strong> ${agent.notes_preview}</div>` : ''}
+                ${agent.last_update ? `<div><strong>Updated:</strong> ${new Date(agent.last_update).toLocaleString()}</div>` : ''}
+            </div>`;
+            bodyEl.innerHTML = info;
+            // key_artifacts
+            if (agent.key_artifacts && agent.key_artifacts.length) {
+                const sec = document.createElement('div');
+                sec.className = 'mt-3 pt-3 border-t border-zinc-700';
+                sec.innerHTML = '<div class="text-sm font-semibold mb-2">Key Artifacts</div>';
+                const list = document.createElement('div'); list.className = 'space-y-1 text-xs';
+                agent.key_artifacts.forEach(art => {
+                    const d = document.createElement('div');
+                    d.className = 'bg-zinc-950 border border-zinc-700 px-2 py-1 rounded cursor-pointer';
+                    const p = art.path || art;
+                    d.innerHTML = `<div class="font-mono text-emerald-300">${p}</div>`;
+                    if (p && (p.endsWith('.md') || p.endsWith('.jsonl') || p.endsWith('.txt'))) {
+                        d.onclick = async (ev) => { ev.stopImmediatePropagation(); await loadArtifactInto(d, p); };
+                    }
+                    list.appendChild(d);
+                });
+                sec.appendChild(list); bodyEl.appendChild(sec);
+            }
+            document.getElementById('agent-modal').classList.remove('hidden');
+            document.getElementById('agent-modal').classList.add('flex');
+        }
+        async function loadArtifactInto(container, path) {
+            container.innerHTML = '<div class="text-xs text-emerald-400">Loading...</div>';
+            try {
+                const r = await fetch(`/api/report?path=${encodeURIComponent(path)}`);
+                const j = await r.json();
+                if (j.content && window.marked) container.innerHTML = `<div class="prose prose-invert prose-sm">${marked.parse(j.content)}</div>`;
+                else container.textContent = j.error || j.content || 'loaded';
+            } catch(e){ container.textContent = 'load fail'; }
+        }
+        function hideAgentDetail() {
+            const m = document.getElementById('agent-modal');
+            m.classList.remove('flex'); m.classList.add('hidden');
+        }
+        function filterAgents() {
+            const q = (document.getElementById('agent-search').value || '').toLowerCase();
+            const st = document.getElementById('agent-status').value;
+            const pr = document.getElementById('agent-parent').value.toLowerCase();
+            document.querySelectorAll('#agents-grid .agent-card').forEach(card => {
+                const hay = (card.dataset.id + ' ' + card.dataset.task + ' ' + card.dataset.notes).toLowerCase();
+                const matchQ = !q || hay.includes(q);
+                const matchS = !st || card.dataset.status === st;
+                const matchP = !pr || (card.dataset.parent || '').toLowerCase().includes(pr);
+                card.style.display = (matchQ && matchS && matchP) ? '' : 'none';
+            });
+        }
+        function clearFilters() {
+            document.getElementById('agent-search').value = '';
+            document.getElementById('agent-status').value = '';
+            document.getElementById('agent-parent').value = '';
+            document.querySelectorAll('#agents-grid .agent-card').forEach(c => c.style.display = '');
+        }
+        // Minimal copies of control panel actions so page is self-sufficient
+        async function runServerGROKReview(runReal) {
+            const el = document.getElementById('review-result');
+            el.classList.remove('hidden');
+            el.innerHTML = `<div class="text-violet-400">Loading full live state${runReal ? ' + running --yolo review' : ''}...</div>`;
+            try {
+                const r = await fetch(`/api/servergrok-review${runReal ? '?run_real=true' : ''}`);
+                const d = await r.json();
+                let html = `<div class="text-[10px] uppercase text-violet-400 mb-1">Live State</div>`;
+                if (window.marked && d.state_summary_markdown) html += `<div class="text-xs">${marked.parse(d.state_summary_markdown.slice(0,4200))}</div>`;
+                else html += `<pre class="text-[10px] whitespace-pre-wrap">${(d.state_summary_markdown||'').slice(0,3000).replace(/</g,'&lt;')}</pre>`;
+                if (d.real_grok_review) {
+                    html += `<div class="mt-2 pt-2 border-t border-emerald-900 text-emerald-300">Real Review:<br><pre class="text-xs whitespace-pre-wrap">${d.real_grok_review.slice(0,6000).replace(/</g,'&lt;')}</pre></div>`;
+                }
+                el.innerHTML = html;
+            } catch(e){ el.textContent = 'Review error: '+e; }
+        }
+        async function publishHighValueInstr(preset) {
+            const payload = (preset==='opm006') ? {
+                action: "opm-006-product-dev-focus", target: "LocalGROK / Operator Agent",
+                details: "Build real sellable OPM-006 Notion pack using 778867 L2 CapCut GUI + obs + FlightRecorder. PRODUCT_DEV_MODE. Report artifacts.",
+                priority: "high"
+            } : {action:"sync-clean-active-agents-registry", target:"LocalGROK", details:"Ensure local active.json matches live 17 (incl opm-006 IN_PROGRESS + archives).", priority:"high"};
+            const res = await fetch('/api/publish-instruction', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+            const j = await res.json();
+            const term = document.getElementById('terminal-output');
+            term.innerHTML += `\n$ publish ${preset}\n${j.success ? '✅ ' + (j.id||j.path) : 'err '+ (j.error||'')} \n`;
+            term.scrollTop = term.scrollHeight;
+        }
+        async function triggerRealAction(mode) {
+            const cmd = mode.includes('agent') ? `python3 organizer/run_loop.py --mode run-agent --agent ${mode}` : `python3 organizer/run_loop.py --mode ${mode}`;
+            const term = document.getElementById('terminal-output');
+            term.innerHTML += `\n$ ${cmd}\n`;
+            term.scrollTop = term.scrollHeight;
+            const r = await fetch('/api/run-command', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({command:cmd})});
+            const d = await r.json();
+            term.innerHTML += (d.output || '').slice(0,1200) + '\n' + (d.success ? '✓' : '✗') + '\n';
+            term.scrollTop = term.scrollHeight;
+            setTimeout(() => { location.reload(); }, 2200); // agents may have changed
+        }
+        // init
+        window.onload = () => { console.log('agents page live'); };
+    </script>
+</body>
+</html>

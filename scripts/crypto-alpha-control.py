@@ -92,6 +92,7 @@ def cmd_enable_entries(reason: str, expected_hash: str | None) -> int:
     c = load_control()
     c["entries_enabled"] = True
     c["maintenance_mode"] = False
+    c["reason"] = reason
     save_control(c, reason)
     return 0
 

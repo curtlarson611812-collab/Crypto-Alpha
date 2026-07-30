@@ -1,0 +1,43 @@
+# MoneyTree Agent Crontab — Hetzner Production (Phase 1 + Phase 2; post DR-030/107 FREQ SSOT)
+#
+# Copy relevant lines into `crontab -e` (as user curt). Actual prod uses hybrid:
+# crontab (primary for high-freq) + Grok scheduler_create (registered-heartbeats.md) + mt-dispatch.
+# FREQ SSOT lives in moneytree-src/organizer/run_loop.py:85-97 (hygiene1h, scheduler2h, bug3h, opm4h, code/idea6h, kmc8h, lessons12h, gov24h).
+# run-due (45 */3) provides visibility even when 0 DUE.
+#
+# Recommended (aligned to current FREQ; update via code-opt generator TODO):
+#
+# High-freq hygiene + scheduler (core observability)
+0 * * * * /home/curt/bin/mt-dispatch --mode run-agent --agent state-hygiene-reviewer >> /home/curt/logs/moneytree/cron.log 2>&1
+15 */2 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent scheduler-orchestration-health-monitor >> /home/curt/logs/moneytree/cron.log 2>&1
+45 */4 * * * /home/curt/bin/mt-dispatch --mode tactical-heartbeat >> /home/curt/logs/moneytree/cron.log 2>&1
+
+# Medium (bug/idea/code/opm)
+0 */3 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent bug-finder-tracker >> /home/curt/logs/moneytree/cron.log 2>&1
+0 */4 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent opportunity-portfolio-manager >> /home/curt/logs/moneytree/cron.log 2>&1
+0 */6 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent code-agent-optimizer >> /home/curt/logs/moneytree/cron.log 2>&1
+0 */6 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent idea-synthesizer >> /home/curt/logs/moneytree/cron.log 2>&1
+
+# Long-cycle + gov
+0 */8 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent knowledge-memory-curator >> /home/curt/logs/moneytree/cron.log 2>&1
+0 */12 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent agent-performance-lessons-learned-extractor >> /home/curt/logs/moneytree/cron.log 2>&1
+0 3 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent constitution-compliance-auditor >> /home/curt/logs/moneytree/cron.log 2>&1
+0 4 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent decision-quality-auditor >> /home/curt/logs/moneytree/cron.log 2>&1
+0 5 * * * /home/curt/bin/mt-dispatch --mode run-agent --agent escalation-quality-reviewer >> /home/curt/logs/moneytree/cron.log 2>&1
+
+# Visibility: run-due (no dispatch; just check+record+artifacts)
+30 */3 * * * /home/curt/bin/mt-dispatch --mode run-due >> /home/curt/logs/moneytree/cron.log 2>&1
+
+# Notes:
+# - Make sure /home/curt/logs/moneytree exists and is writable.
+# - FREQ SSOT + crontab must stay in sync (generator P1 in code-opt per 0000/0415/0600/0615).
+# - Actual prod on Hetzner often runs via persistent grok sessions + mt-dispatch even if crontab edit blocked (INCIDENT-001); /data SAFE curt:curt bypass.
+# - After source at /data/moneytree-src + state populated, agents do file edits/DRs/IA.
+# - Monitor: tail -f /home/curt/logs/moneytree/*.log ; python -m organizer.run_loop --mode run-due
+# - Containerized future in docker-compose (see deploy/).
+# - See DR-030/107/177 + scheduler-orchestration-health-monitor reports for alignment history.
+# X-ACK daily drip (ACK Genesis GTM) — 5 URL + 45 plain ≈ $1.67/day
+# Prompt: agents/x-ack-daily/PROMPT.md
+15 13 * * * /usr/bin/python3 /data/moneytree-src/scripts/x-ack-daily.py >> /home/curt/logs/moneytree/x-ack-daily.log 2>&1
+# NEAR monetization earn loop (hourly)
+20 * * * * /usr/bin/python3 /data/moneytree-src/scripts/near-earn-loop.py >> /home/curt/logs/moneytree/near-earn.log 2>&1

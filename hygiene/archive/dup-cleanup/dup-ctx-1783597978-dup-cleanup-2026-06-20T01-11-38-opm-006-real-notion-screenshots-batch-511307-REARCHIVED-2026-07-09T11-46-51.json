@@ -1,0 +1,21 @@
+{
+  "id": "2026-06-20T01-11-38-opm-006-real-notion-screenshots-batch-511307",
+  "timestamp": "2026-06-20T01:11:38.511312+00:00",
+  "source": "server-organizer",
+  "priority": "high",
+  "action": "opm-006-real-notion-screenshots-batch",
+  "target": "Operator Agent / local daily driver laptop",
+  "details": "OPM-006 substance P0 screenshot batch (scout cycle 1). Laptop Operator \u2014 may be delayed.\n\nCAPTURE (grim/real Notion dupe, filled data):\n1. Second Brain: inbox, tags filter, search, favorites (SUB-001)\n2. Productivity OS: today, habits, weekly review, homepage (SUB-003)\n3. Client Delivery: Kanban, milestones, feedback, invoice link (SUB-005)\n4. Sales OS: NEW split template \u2014 pipeline stages, deal card, rollup (SUB-008)\n5. Affiliate OS: partner dashboard, commission table, payout (SUB-010)\n\nVIDEO:\n6. 60s micro-demo per template OR one 5min pack tour (SUB-014)\n\nPaths: /data/moneytree-src/public-site/ai-notion/assets/l2-20260620-scout/\nGuides SSOT: /data/state/knowledge/opm-006/setup-guides/\nUpdate manifest + lander deep-dive placeholders when done.\n\nServer already shipped: guides hub, gumroad copy, ICP matrix, comparison table, deep-dives HTML.",
+  "deadline": null,
+  "context": "OPM-006 scout cycle 1; user aware Operator busy \u2014 OK if delayed",
+  "requires_response": true,
+  "response_format": "structured-report",
+  "routing": {
+    "route": "LAPTOP",
+    "confidence": 0.95,
+    "idea": "IDEA-023",
+    "reasons": [
+      "action matches laptop-only prefix: opm-006-real-notion"
+    ]
+  }
+}
