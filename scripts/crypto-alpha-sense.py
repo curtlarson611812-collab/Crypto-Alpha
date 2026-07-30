@@ -842,6 +842,8 @@ def maybe_open_from_boosts(
     min_score = float(rules.get("min_entry_score", 4.5))
     min_liq = float(rules.get("min_liq_usd", 5000))
     allow = set(rules.get("allow_chains") or ["solana", "base"])
+    # Align sense queue with mark ingest — skip non-FAUCET dead letters early.
+    allowed_phases = set(rules.get("hard_entry_phases_allowed") or ["FAUCET_ON"])
     open_tokens = {(p.get("chain"), p.get("token")) for p in book.get("open") or []}
     cooldown = recent_stop_symbols(book)
     recent_drip = recent_drip_exit_symbols(book)
@@ -1002,6 +1004,13 @@ def maybe_open_from_boosts(
             )
             continue
         phase_pre = (vel or {}).get("phase")
+        if phase_pre and str(phase_pre) not in allowed_phases:
+            lesson(
+                "skip",
+                f"boost skip {symbol} HARD_PHASE phase={phase_pre} allowed={sorted(allowed_phases)}",
+                chain=chain,
+            )
+            continue
         # T-CODE-025 / U-030: late score pass on ticker we rejected all session → boost_faucet chase prey
         # T-CODE-029 / U-036: same skip budget on MIXED naked boost_scored (RACC liq_rug -49.54 @ CAT-1900)
         if phase_pre in ("FAUCET_ON", "MIXED") and symbol:

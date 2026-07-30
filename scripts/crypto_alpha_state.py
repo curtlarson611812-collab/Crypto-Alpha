@@ -257,6 +257,8 @@ def apply_market_snapshots(
             "sample_kind": "mark",
             "phase": vel.get("phase"),
             "m5_pct": vel.get("m5_pct"),
+            "h1_pct": vel.get("h1_pct"),
+            "pair_age_min": vel.get("pair_age_min"),
             "buy_sell_m5": vel.get("buy_sell_m5"),
             "buys_m5": vel.get("buys_m5"),
             "vol_m5": vel.get("vol_m5"),
